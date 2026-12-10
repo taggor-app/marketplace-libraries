@@ -1,0 +1,10 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "label": "Details",
+    "state": "on"
+  },
+  "slots": {
+    "default": "<p>Made from <strong>recycled aluminum</strong> with a matte finish. Wipe clean with a dry cloth.</p>"
+  }
+}

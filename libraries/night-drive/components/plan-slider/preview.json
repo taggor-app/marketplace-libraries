@@ -1,0 +1,36 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "tiers": [
+      {
+        "id": "starter",
+        "name": "Starter",
+        "upTo": 10000,
+        "price": 9,
+        "features": ["1 site", "Basic reports", "E-mail support", "7 days of history"]
+      },
+      {
+        "id": "growth",
+        "name": "Growth",
+        "upTo": 50000,
+        "price": 29,
+        "features": ["5 sites", "Full reports", "E-mail support", "90 days of history"]
+      },
+      {
+        "id": "scale",
+        "name": "Scale",
+        "upTo": 250000,
+        "price": 79,
+        "features": ["20 sites", "Full reports", "Priority support", "1 year of history"]
+      },
+      {
+        "id": "business",
+        "name": "Business",
+        "upTo": 1000000,
+        "price": 199,
+        "features": ["Unlimited sites", "Full reports", "Dedicated support", "Unlimited history"]
+      }
+    ],
+    "unit": "visits"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "items": [
+      {
+        "id": "edit",
+        "label": "Edit"
+      },
+      {
+        "id": "duplicate",
+        "label": "Duplicate"
+      },
+      {
+        "id": "share",
+        "label": "Share"
+      },
+      {
+        "id": "delete",
+        "label": "Delete",
+        "danger": true
+      }
+    ]
+  }
+}

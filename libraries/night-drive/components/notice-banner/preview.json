@@ -1,0 +1,8 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "heading": "New version available",
+    "text": "Reload the page to get the latest changes.",
+    "action": "Reload"
+  }
+}

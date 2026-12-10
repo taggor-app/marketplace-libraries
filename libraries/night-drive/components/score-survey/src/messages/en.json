@@ -1,0 +1,9 @@
+{
+  "whyLow": "What should we do better?",
+  "whyMid": "What would make it a 10?",
+  "whyHigh": "What did you like the most?",
+  "hint": "Optional. Please leave personal details out.",
+  "send": "Send feedback",
+  "thanks": "Thanks for your feedback",
+  "answered": "You answered {score} out of 10."
+}

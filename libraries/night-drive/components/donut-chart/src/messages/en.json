@@ -1,0 +1,9 @@
+{
+  "total": "Total",
+  "parts": {
+    "one": "{n} category",
+    "other": "{n} categories"
+  },
+  "ofTotal": "{n}% of total",
+  "row": "{label}: {value}, {n}% of total"
+}

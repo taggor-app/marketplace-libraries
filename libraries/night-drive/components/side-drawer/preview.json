@@ -1,0 +1,13 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "trigger": "Filters",
+    "heading": "Filters"
+  },
+  "slots": {
+    "default": "<nd-filter-chips\n  options='[{\"id\":\"new\",\"label\":\"New in\"},{\"id\":\"sale\",\"label\":\"On sale\"},{\"id\":\"gift\",\"label\":\"Gift ideas\"}]'\n  selected='[\"sale\"]'\n></nd-filter-chips>\n<nd-choice-group\n  label=\"Sort by\"\n  options='[{\"id\":\"popular\",\"label\":\"Most popular\"},{\"id\":\"new\",\"label\":\"Newest\"},{\"id\":\"low\",\"label\":\"Price, low to high\"}]'\n  selected='[\"popular\"]'\n></nd-choice-group>\n<nd-range-slider label=\"Delivered within\" min=\"1\" max=\"10\" value=\"5\" unit=\"days\"></nd-range-slider>\n<nd-toggle-switch label=\"In stock only\" hint=\"Hide what is sold out.\" checked></nd-toggle-switch>\n<nd-button label=\"Show 24 products\" icon=\"arrow-right\">Show 24 products</nd-button>"
+  },
+  "methods": {
+    "open": {}
+  }
+}

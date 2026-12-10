@@ -1,0 +1,6 @@
+{
+  "stars": {
+    "one": "{count} estrela de 5",
+    "other": "{count} estrelas de 5"
+  }
+}

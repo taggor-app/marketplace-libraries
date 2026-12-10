@@ -1,0 +1,22 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "items": [
+      {
+        "title": "Fast by default",
+        "text": "Pages load in a blink, on any connection.",
+        "glyph": "bolt"
+      },
+      {
+        "title": "Private by design",
+        "text": "Your data stays yours. No trackers, no surprises.",
+        "glyph": "shield"
+      },
+      {
+        "title": "Made to grow",
+        "text": "Start small and add what you need, when you need it.",
+        "glyph": "leaf"
+      }
+    ]
+  }
+}

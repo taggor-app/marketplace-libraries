@@ -1,0 +1,27 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "items": [
+      {
+        "id": "notebook",
+        "name": "Linen notebook",
+        "price": 18,
+        "quantity": 2
+      },
+      {
+        "id": "mug",
+        "name": "Ceramic mug",
+        "price": 24,
+        "quantity": 1
+      },
+      {
+        "id": "pen",
+        "name": "Brass pen",
+        "price": 32,
+        "quantity": 1
+      }
+    ],
+    "freeShippingAt": 120,
+    "promo": true
+  }
+}

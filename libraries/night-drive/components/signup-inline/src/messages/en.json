@@ -1,0 +1,7 @@
+{
+  "email": "E-mail address",
+  "placeholder": "you@example.com",
+  "invalid": "Enter a valid e-mail address.",
+  "done": "You are on the list. Thank you!",
+  "cta": "Subscribe"
+}

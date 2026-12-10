@@ -1,0 +1,14 @@
+{
+  "hint": "Escolha uma opção para ver o resultado",
+  "votes": {
+    "one": "{n} voto",
+    "other": "{n} votos"
+  },
+  "yours": "Seu voto",
+  "thanks": {
+    "one": "Obrigado pelo voto. {option} tem {percent}% de {n} voto.",
+    "other": "Obrigado pelo voto. {option} tem {percent}% de {n} votos."
+  },
+  "counting": "Contando os votos…",
+  "uncounted": "Seu voto foi registrado. Não foi possível carregar o resultado."
+}

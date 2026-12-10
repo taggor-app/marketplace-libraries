@@ -1,0 +1,37 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "plans": [
+      {
+        "id": "starter",
+        "name": "Starter",
+        "blurb": "For a first project",
+        "monthly": 15,
+        "yearly": 12,
+        "features": ["1 site", "5 components", "Community help"]
+      },
+      {
+        "id": "growth",
+        "name": "Growth",
+        "blurb": "For a site that sells",
+        "monthly": 35,
+        "yearly": 28,
+        "features": [
+          "5 sites",
+          "Unlimited components",
+          "Form data and exports",
+          "Priority replies"
+        ],
+        "featured": true
+      },
+      {
+        "id": "scale",
+        "name": "Scale",
+        "blurb": "For teams and agencies",
+        "monthly": 100,
+        "yearly": 80,
+        "features": ["25 sites", "Shared workspace", "Roles and audit log"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "heading": "Growth",
+    "amount": 29,
+    "blurb": "For growing teams",
+    "per": "/mo",
+    "features": ["Unlimited projects", "Priority support", "Custom domain"],
+    "featured": true,
+    "badge": "Most popular"
+  }
+}

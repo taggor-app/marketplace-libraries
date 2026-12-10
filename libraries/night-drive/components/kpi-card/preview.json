@@ -1,0 +1,59 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "periods": [
+      {
+        "id": "7d",
+        "label": "7d",
+        "value": 1284,
+        "delta": 12,
+        "points": [152, 171, 160, 188, 203, 196, 214],
+        "labels": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+      },
+      {
+        "id": "30d",
+        "label": "30d",
+        "value": 5630,
+        "delta": -4,
+        "points": [201, 214, 226, 219, 232, 208, 196, 204, 187, 179, 186, 172],
+        "labels": [
+          "Nov 10",
+          "Nov 12",
+          "Nov 15",
+          "Nov 17",
+          "Nov 20",
+          "Nov 22",
+          "Nov 25",
+          "Nov 27",
+          "Nov 30",
+          "Dec 2",
+          "Dec 5",
+          "Dec 7"
+        ]
+      },
+      {
+        "id": "90d",
+        "label": "90d",
+        "value": 17920,
+        "delta": 23,
+        "points": [128, 136, 131, 149, 162, 158, 171, 190, 184, 203, 221, 216, 238],
+        "labels": [
+          "Sep 8",
+          "Sep 15",
+          "Sep 22",
+          "Sep 29",
+          "Oct 6",
+          "Oct 13",
+          "Oct 20",
+          "Oct 27",
+          "Nov 3",
+          "Nov 10",
+          "Nov 17",
+          "Nov 24",
+          "Dec 1"
+        ]
+      }
+    ],
+    "label": "Orders"
+  }
+}

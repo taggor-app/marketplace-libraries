@@ -1,0 +1,6 @@
+{
+  "prompt": "Choose a rating",
+  "stars": "{n} of 5 stars",
+  "keys": "Use the arrow keys to choose and Enter to confirm.",
+  "thanks": "Thanks for your rating"
+}

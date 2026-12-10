@@ -1,0 +1,7 @@
+{
+  "label": "Páginas",
+  "previous": "Página anterior",
+  "next": "Próxima página",
+  "page": "Página {n}",
+  "status": "Página {n} de {total}"
+}

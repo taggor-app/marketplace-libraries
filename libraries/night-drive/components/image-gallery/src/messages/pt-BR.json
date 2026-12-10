@@ -1,0 +1,7 @@
+{
+  "picture": "Imagem {n} de {total}",
+  "position": "{n} de {total}",
+  "previous": "Imagem anterior",
+  "next": "Próxima imagem",
+  "close": "Fechar"
+}

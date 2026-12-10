@@ -1,0 +1,8 @@
+{
+  "carousel": "carousel",
+  "slide": "slide",
+  "slideLabel": "{n} of {total}",
+  "previous": "Previous card",
+  "next": "Next card",
+  "status": "Card {n} of {total}: {title}"
+}

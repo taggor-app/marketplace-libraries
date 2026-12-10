@@ -1,0 +1,7 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "heading": "All done",
+    "text": "Thank you."
+  }
+}

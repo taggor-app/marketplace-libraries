@@ -1,0 +1,9 @@
+{
+  "placeholder": "Choose a date",
+  "calendar": "Choose a date",
+  "previous": "Previous month",
+  "next": "Next month",
+  "clear": "Clear the date",
+  "today": "Today",
+  "required": "Choose a date."
+}

@@ -1,0 +1,5 @@
+# Files left out of the package that publish uploads (a gitignore subset).
+# Credentials, node_modules, dist and test files are always left out.
+*.test.*
+*.spec.*
+__tests__/

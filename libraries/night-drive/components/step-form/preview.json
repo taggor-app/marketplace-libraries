@@ -1,0 +1,59 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "steps": [
+      {
+        "heading": "What do you need?",
+        "fields": [
+          {
+            "id": "topic",
+            "label": "What do you need?",
+            "kind": "choice",
+            "required": true,
+            "options": ["A new website", "An online store", "A redesign", "Something else"],
+            "summary": true
+          }
+        ]
+      },
+      {
+        "heading": "Tell us a bit more",
+        "fields": [
+          {
+            "id": "timeline",
+            "label": "When do you want to start?",
+            "kind": "choice",
+            "required": true,
+            "options": ["Right away", "In 1 to 3 months", "No rush"],
+            "summary": true
+          },
+          {
+            "id": "message",
+            "label": "Anything we should know?",
+            "kind": "long"
+          }
+        ]
+      },
+      {
+        "heading": "How do we reach you?",
+        "fields": [
+          {
+            "id": "name",
+            "label": "Name",
+            "required": true
+          },
+          {
+            "id": "email",
+            "label": "E-mail",
+            "kind": "email",
+            "required": true,
+            "summary": true
+          }
+        ],
+        "note": "We only use your details to answer this request."
+      }
+    ]
+  },
+  "methods": {
+    "reset": {}
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "options": [
+      {
+        "id": "br",
+        "label": "Brazil"
+      },
+      {
+        "id": "ca",
+        "label": "Canada"
+      },
+      {
+        "id": "de",
+        "label": "Germany"
+      },
+      {
+        "id": "jp",
+        "label": "Japan"
+      },
+      {
+        "id": "pt",
+        "label": "Portugal"
+      }
+    ],
+    "label": "Country"
+  }
+}

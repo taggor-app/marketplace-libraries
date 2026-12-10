@@ -1,0 +1,8 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "heading": "No results found",
+    "text": "Try a different word or remove a filter.",
+    "cta": "Clear search"
+  }
+}

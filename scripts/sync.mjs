@@ -1,0 +1,215 @@
+/**
+ * Registers the components found on disk, so adding one is creating its folder. For every
+ * library below (a folder of `libraries/`), each `<library>/components/<name>/src/index.tsx`
+ * becomes:
+ *
+ * - an entry of taggor.json: `{ name: "<prefix>-<name>", path: "libraries/<library>/components/<name>" }`;
+ * - a line of `<library>/tags.ts`, which types the tag for the parents that draw it;
+ * - a line of `<library>/shared/parts.ts`: the `exportparts` a parent writes on its tag;
+ * - a row of a table of `<library>/README.md`, from the component's `title` and `description`:
+ *   "Pieces" (drawn by another component), "Blocks built from pieces" (drawing others, with what
+ *   they draw) or "Blocks in one piece" (neither).
+ *
+ * Every file it writes goes through prettier. Run it with `npm run sync`.
+ */
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+import * as prettier from "prettier";
+
+/** Each library (its folder in `libraries/`) and the tag prefix of its components. */
+const LIBRARIES = { "night-drive": "nd" };
+
+const root = join(import.meta.dirname, "..");
+/** Where a library's files are, and how `taggor.json` names that place. */
+const at = (library, ...rest) => join(root, "libraries", library, ...rest);
+const pathOf = (library, ...rest) => ["libraries", library, ...rest].join("/");
+
+/** Every file written, to format at the end. */
+const written = [];
+const write = (target, content) => {
+  writeFileSync(target, content);
+  written.push(target);
+};
+
+/** The component folders of a library, in order. */
+const componentsOf = (library) =>
+  readdirSync(at(library, "components"), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .filter((name) => existsSync(at(library, "components", name, "src", "index.tsx")))
+    .sort();
+
+const file = join(root, "taggor.json");
+const config = JSON.parse(readFileSync(file, "utf8"));
+config.components = Object.entries(LIBRARIES).flatMap(([library, prefix]) =>
+  componentsOf(library).map((name) => ({
+    name: `${prefix}-${name}`,
+    path: pathOf(library, "components", name),
+  })),
+);
+config.shared = Object.keys(LIBRARIES).map((library) => ({
+  name: library,
+  path: pathOf(library, "shared"),
+}));
+write(file, `${JSON.stringify(config, null, 2)}\n`);
+
+for (const [library, prefix] of Object.entries(LIBRARIES)) {
+  const tagsFile = at(library, "tags.ts");
+  const lines = componentsOf(library).map(
+    (name) =>
+      `      "${prefix}-${name}": Tag<typeof import("./components/${name}/src/index").default>;`,
+  );
+  const tags = readFileSync(tagsFile, "utf8").replace(
+    /(interface IntrinsicElements \{\n)[\s\S]*?(\n {4}\})/,
+    (_all, open, close) => `${open}${lines.join("\n")}${close}`,
+  );
+  write(tagsFile, tags);
+}
+
+/**
+ * The parts a component declares: the keys of its `parts: { … }` block.
+ */
+const partsOf = (source) => {
+  const start = source.indexOf("\n  parts: {");
+  if (start === -1) return [];
+  let depth = 0;
+  let end = start;
+  for (let at = source.indexOf("{", start); at < source.length; at += 1) {
+    if (source[at] === "{") depth += 1;
+    if (source[at] === "}") depth -= 1;
+    if (depth === 0) {
+      end = at;
+      break;
+    }
+  }
+  return Array.from(
+    source.slice(start, end).matchAll(/(\w+): \{\s*description/g),
+    (match) => match[1],
+  );
+};
+
+// `<library>/shared/parts.ts`: for each component, the `exportparts` a parent writes on its tag,
+// so the page can style a piece through the block that draws it. A part `button` of `nd-button`
+// is exported as `button-button`; what a child already exports from its own children passes
+// through under the same name.
+for (const [library, prefix] of Object.entries(LIBRARIES)) {
+  const names = componentsOf(library);
+  const sources = new Map(
+    names.map((name) => [
+      name,
+      readFileSync(at(library, "components", name, "src", "index.tsx"), "utf8"),
+    ]),
+  );
+  const drawn = (name) =>
+    Array.from(
+      new Set(
+        Array.from(
+          sources.get(name).matchAll(new RegExp(`<${prefix}-([a-z-]+)`, "g")),
+          (match) => match[1],
+        ),
+      ),
+    ).filter((child) => sources.has(child) && child !== name);
+  /** Every name a component shows to its parent: its own parts, prefixed, and its children's. */
+  const exposed = (name, seen = new Set()) => {
+    if (seen.has(name)) return [];
+    seen.add(name);
+    return [
+      ...partsOf(sources.get(name)).map((part) => `${name}-${part}`),
+      ...drawn(name).flatMap((child) => exposed(child, seen)),
+    ];
+  };
+  const lines = names.map((name) => {
+    const own = partsOf(sources.get(name)).map((part) => `${part}: ${name}-${part}`);
+    const passed = drawn(name).flatMap((child) => exposed(child));
+    return `  "${prefix}-${name}": ${JSON.stringify([...own, ...new Set(passed)].join(", "))},`;
+  });
+  write(
+    at(library, "shared", "parts.ts"),
+    `/**
+ * The \`exportparts\` of every component, written by \`npm run sync\`: do not edit. A parent writes
+ * \`exportparts={EXPORT_PARTS["${prefix}-button"]}\` on a child's tag, and the page reaches the child's
+ * parts through the parent: \`${prefix}-cart-summary::part(button-button)\`. A part is exported as
+ * \`<component>-<part>\`.
+ */
+export const EXPORT_PARTS = {
+${lines.join("\n")}
+} as const;
+`,
+  );
+}
+
+// `<library>/README.md`: the three tables of components, so the list never falls behind the
+// folders. Each table is rewritten from its header row to its last row; prettier aligns it after.
+for (const [library, prefix] of Object.entries(LIBRARIES)) {
+  const names = componentsOf(library);
+  const sources = new Map(
+    names.map((name) => [
+      name,
+      readFileSync(at(library, "components", name, "src", "index.tsx"), "utf8"),
+    ]),
+  );
+  const drawn = (name) =>
+    Array.from(
+      new Set(
+        Array.from(
+          sources.get(name).matchAll(new RegExp(`<${prefix}-([a-z-]+)`, "g")),
+          (match) => match[1],
+        ),
+      ),
+    )
+      .filter((child) => sources.has(child) && child !== name)
+      .sort();
+  const pieces = new Set(names.flatMap(drawn));
+  /** The `title` and the `description` a component declares. */
+  const about = (name) => {
+    const found = sources
+      .get(name)
+      .match(/^ {2}title: "([^"]*)",\n {2}description:\s*"((?:[^"\\]|\\.)*)",/m);
+    if (found === null) throw new Error(`${prefix}-${name}: no title and description to list`);
+    return `**${found[1]}.** ${JSON.parse(`"${found[2]}"`)}`;
+  };
+  const tag = (name) => `\`${prefix}-${name}\``;
+  const tables = {
+    Pieces: [
+      "| Tag | What it is |",
+      "| --- | --- |",
+      ...names
+        .filter((name) => pieces.has(name))
+        .map((name) => `| ${tag(name)} | ${about(name)} |`),
+    ],
+    "Blocks built from pieces": [
+      "| Tag | What it is | Built from |",
+      "| --- | --- | --- |",
+      ...names
+        .filter((name) => !pieces.has(name) && drawn(name).length > 0)
+        .map((name) => `| ${tag(name)} | ${about(name)} | ${drawn(name).map(tag).join(", ")} |`),
+    ],
+    "Blocks in one piece": [
+      "| Tag | What it is |",
+      "| --- | --- |",
+      ...names
+        .filter((name) => !pieces.has(name) && drawn(name).length === 0)
+        .map((name) => `| ${tag(name)} | ${about(name)} |`),
+    ],
+  };
+  const readmeFile = at(library, "README.md");
+  let readme = readFileSync(readmeFile, "utf8");
+  for (const [heading, rows] of Object.entries(tables)) {
+    readme = readme.replace(
+      new RegExp(`(## ${heading}\\n\\n)(?:\\|.*\\n)+`),
+      (_all, open) => `${open}${rows.join("\n")}\n`,
+    );
+  }
+  write(readmeFile, readme);
+}
+
+for (const target of written) {
+  const options = await prettier.resolveConfig(target);
+  const source = readFileSync(target, "utf8");
+  writeFileSync(target, await prettier.format(source, { ...options, filepath: target }));
+}
+
+console.log(
+  `Registered ${String(config.components.length)} components and ${String(config.shared.length)} shared folder(s).`,
+);

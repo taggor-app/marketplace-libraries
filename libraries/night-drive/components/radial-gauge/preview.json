@@ -1,0 +1,8 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "label": "Page speed",
+    "note": "vs. last week",
+    "amount": 86
+  }
+}

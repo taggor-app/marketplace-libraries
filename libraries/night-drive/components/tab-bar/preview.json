@@ -1,0 +1,21 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "tabs": [
+      {
+        "id": "details",
+        "label": "Details",
+        "text": "Made from recycled aluminum with a matte finish that hides fingerprints. Wipe clean with a dry cloth."
+      },
+      {
+        "id": "shipping",
+        "label": "Shipping",
+        "text": "Orders leave the warehouse within two business days, and you get a tracking link by email."
+      }
+    ],
+    "label": "Product information"
+  },
+  "slots": {
+    "default": "<nd-tab-panel id=\"returns\" label=\"Returns\">\n  <p>Changed your mind? Send it back within <strong>30 days</strong> in the original box.</p>\n  <ul>\n    <li>Free return label in your account</li>\n    <li>Refund within five business days</li>\n  </ul>\n</nd-tab-panel>\n<nd-tab-panel id=\"care\" label=\"Care\">\n  <p>Wipe clean with a dry cloth. See the <a href=\"#\">care guide</a> for stains.</p>\n</nd-tab-panel>"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "label": "Filters",
+  "clear": "Clear",
+  "clearAll": "Clear filters ({n} selected)",
+  "status": "Filters selected: {n}"
+}

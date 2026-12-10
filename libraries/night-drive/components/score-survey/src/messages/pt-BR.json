@@ -1,0 +1,9 @@
+{
+  "whyLow": "O que devemos melhorar?",
+  "whyMid": "O que faltou para um 10?",
+  "whyHigh": "Do que você mais gostou?",
+  "hint": "Opcional. Não inclua dados pessoais.",
+  "send": "Enviar opinião",
+  "thanks": "Obrigado pela sua opinião",
+  "answered": "Você respondeu {score} de 10."
+}

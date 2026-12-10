@@ -1,0 +1,5 @@
+{
+  "overall": "overall",
+  "row": "{label}: {value} of {max}, {n}%",
+  "summary": "Overall: {n}%"
+}

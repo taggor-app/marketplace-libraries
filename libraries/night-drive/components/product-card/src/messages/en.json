@@ -1,0 +1,8 @@
+{
+  "price": "Price: {price}",
+  "color": "Color",
+  "size": "Size",
+  "add": "Add to cart",
+  "added": "Added",
+  "picture": "{name} in {color}"
+}

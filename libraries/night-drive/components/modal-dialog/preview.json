@@ -1,0 +1,13 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "heading": "Leave without saving?",
+    "text": "The changes you made to this page will be lost.",
+    "confirm": "Leave",
+    "cancel": "Stay",
+    "trigger": "Open dialog"
+  },
+  "methods": {
+    "open": {}
+  }
+}

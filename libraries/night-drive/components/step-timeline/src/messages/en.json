@@ -1,0 +1,6 @@
+{
+  "position": "Step {n} of {total}",
+  "done": "completed",
+  "current": "in progress",
+  "upcoming": "not started"
+}

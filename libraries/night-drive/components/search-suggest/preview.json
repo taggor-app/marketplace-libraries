@@ -1,0 +1,68 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "items": [
+      {
+        "id": "pricing",
+        "label": "Pricing and plans",
+        "kind": "Page"
+      },
+      {
+        "id": "shipping",
+        "label": "Shipping and delivery",
+        "kind": "Help"
+      },
+      {
+        "id": "returns",
+        "label": "Returns and refunds",
+        "kind": "Help"
+      },
+      {
+        "id": "account",
+        "label": "Create an account",
+        "kind": "Guide"
+      },
+      {
+        "id": "hours",
+        "label": "Opening hours",
+        "kind": "Page"
+      },
+      {
+        "id": "contact",
+        "label": "Contact support",
+        "kind": "Page"
+      },
+      {
+        "id": "gift-cards",
+        "label": "Gift cards",
+        "kind": "Page"
+      },
+      {
+        "id": "sizes",
+        "label": "Size guide",
+        "kind": "Guide"
+      },
+      {
+        "id": "stores",
+        "label": "Store locations",
+        "kind": "Page"
+      },
+      {
+        "id": "payment",
+        "label": "Payment methods",
+        "kind": "Help"
+      },
+      {
+        "id": "tracking",
+        "label": "Track an order",
+        "kind": "Help"
+      },
+      {
+        "id": "privacy",
+        "label": "Privacy settings",
+        "kind": "Page"
+      }
+    ],
+    "recent": ["tracking", "returns", "sizes"]
+  }
+}

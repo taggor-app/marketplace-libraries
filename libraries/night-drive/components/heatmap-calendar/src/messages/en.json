@@ -1,0 +1,12 @@
+{
+  "days": "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
+  "week": "{day}, week {n}",
+  "cell": "{day}: {value}",
+  "span": {
+    "one": "in the last week",
+    "other": "in the last {n} weeks"
+  },
+  "less": "Less",
+  "more": "More",
+  "hint": "Use the arrow keys to move between days"
+}

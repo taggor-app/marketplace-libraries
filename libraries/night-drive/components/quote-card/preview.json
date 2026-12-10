@@ -1,0 +1,9 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "quote": "We replaced three tools with this one and shipped the new site in a week.",
+    "author": "Maya Okafor",
+    "line": "Head of design",
+    "rating": 5
+  }
+}

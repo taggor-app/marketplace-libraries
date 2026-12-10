@@ -1,0 +1,10 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "label": "Verification code",
+    "hint": "We sent a 6-digit code to your e-mail."
+  },
+  "methods": {
+    "clear": {}
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "segments": [
+      {
+        "label": "Videos",
+        "value": 124
+      },
+      {
+        "label": "Photos",
+        "value": 86
+      },
+      {
+        "label": "Apps",
+        "value": 52
+      },
+      {
+        "label": "Documents",
+        "value": 38
+      },
+      {
+        "label": "Other",
+        "value": 20
+      }
+    ],
+    "unit": "GB",
+    "heading": "Storage used"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "errRequired": "Este campo é obrigatório.",
+  "errEmail": "Digite um endereço válido, como nome@example.com.",
+  "valid": "Tudo certo",
+  "counter": "{n} de {max} caracteres",
+  "errUrl": "Digite um endereço completo, como https://example.com.",
+  "errTel": "Digite um telefone com DDD.",
+  "errNumber": "Digite um número."
+}

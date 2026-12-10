@@ -1,0 +1,4 @@
+{
+  "trend": "Trend: from {first} to {last}, lowest {low}, highest {high}",
+  "point": "{label}: {value}"
+}

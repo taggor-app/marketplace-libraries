@@ -1,0 +1,9 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "heading": "A weekend in the hills",
+    "text": "Three easy trails, where to stop for coffee and what to pack for a day out.",
+    "badge": "Guide",
+    "cta": "Read the guide"
+  }
+}

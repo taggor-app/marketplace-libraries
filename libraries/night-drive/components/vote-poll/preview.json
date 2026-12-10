@@ -1,0 +1,24 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "options": [
+      {
+        "id": "design-systems",
+        "label": "Design systems"
+      },
+      {
+        "id": "motion",
+        "label": "Motion on the web"
+      },
+      {
+        "id": "accessibility",
+        "label": "Accessibility"
+      },
+      {
+        "id": "performance",
+        "label": "Performance"
+      }
+    ],
+    "question": "Which topic should the next workshop cover?"
+  }
+}

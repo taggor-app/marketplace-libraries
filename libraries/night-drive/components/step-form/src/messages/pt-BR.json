@@ -1,0 +1,20 @@
+{
+  "form": "Pedido de projeto",
+  "step": "Etapa",
+  "stepOf": "Etapa {n} de {total}: ",
+  "optional": "opcional",
+  "choose": "Escolha uma opção para continuar.",
+  "tick": "Marque esta opção para continuar.",
+  "required": "Preencha este campo.",
+  "badEmail": "Digite um e-mail válido.",
+  "badUrl": "Digite um endereço web, começando com https://",
+  "badTel": "Digite um telefone válido.",
+  "badNumber": "Digite um número.",
+  "back": "Voltar",
+  "next": "Continuar",
+  "send": "Enviar pedido",
+  "done": "Pronto",
+  "sent": "Pedido enviado",
+  "reply": "Vamos responder por e-mail.",
+  "yes": "Sim"
+}

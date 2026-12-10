@@ -1,0 +1,35 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "brand": "Night Drive",
+    "text": "Components for sites that feel alive.",
+    "links": [
+      {
+        "label": "Features",
+        "link": "#",
+        "group": "Product"
+      },
+      {
+        "label": "Pricing",
+        "link": "#",
+        "group": "Product"
+      },
+      {
+        "label": "Changelog",
+        "link": "#",
+        "group": "Product"
+      },
+      {
+        "label": "About",
+        "link": "#",
+        "group": "Company"
+      },
+      {
+        "label": "Contact",
+        "link": "#",
+        "group": "Company"
+      }
+    ],
+    "note": "© {year} Night Drive. All rights reserved."
+  }
+}

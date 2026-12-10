@@ -1,0 +1,48 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "price": 89,
+    "colors": [
+      {
+        "id": "clay",
+        "label": "Clay",
+        "color": "#d9623b"
+      },
+      {
+        "id": "moss",
+        "label": "Moss",
+        "color": "#6f8f5a"
+      },
+      {
+        "id": "night",
+        "label": "Night",
+        "color": "#3b4252",
+        "extra": 10
+      },
+      {
+        "id": "sand",
+        "label": "Sand",
+        "color": "#d8c3a0"
+      }
+    ],
+    "sizes": [
+      {
+        "id": "mini",
+        "label": "Mini",
+        "extra": 0
+      },
+      {
+        "id": "standard",
+        "label": "Standard",
+        "extra": 30
+      },
+      {
+        "id": "max",
+        "label": "Max",
+        "extra": 70
+      }
+    ],
+    "heading": "Pebble speaker",
+    "blurb": "Wireless, 12 hours of music"
+  }
+}

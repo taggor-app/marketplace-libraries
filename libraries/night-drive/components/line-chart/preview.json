@@ -1,0 +1,8 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "values": [1840, 2010, 1930, 2260, 2480, 2390, 2710, 3050, 2890, 3320, 3540, 3860],
+    "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "heading": "Monthly visits"
+  }
+}

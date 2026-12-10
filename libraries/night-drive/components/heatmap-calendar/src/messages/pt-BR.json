@@ -1,0 +1,12 @@
+{
+  "days": "seg,ter,qua,qui,sex,sáb,dom",
+  "week": "{day}, semana {n}",
+  "cell": "{day}: {value}",
+  "span": {
+    "one": "na última semana",
+    "other": "nas últimas {n} semanas"
+  },
+  "less": "Menos",
+  "more": "Mais",
+  "hint": "Use as setas para andar entre os dias"
+}

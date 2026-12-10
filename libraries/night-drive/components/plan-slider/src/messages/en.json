@@ -1,0 +1,9 @@
+{
+  "plan": "Plan by usage",
+  "usage": "Monthly {unit}",
+  "upTo": "Up to {n} {unit} a month",
+  "perMonth": "/mo",
+  "price": "{price} per month",
+  "value": "{name}: up to {n} {unit}, {price} per month",
+  "includes": "What is included"
+}

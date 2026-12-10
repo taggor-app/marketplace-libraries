@@ -1,0 +1,7 @@
+{
+  "sort": "Sort by {column}",
+  "sorted": "Sorted by {column}, {direction}",
+  "ascending": "ascending",
+  "descending": "descending",
+  "empty": "Nothing to show yet."
+}

@@ -1,0 +1,8 @@
+{
+  "total": "no total",
+  "peak": "Pico: {label}",
+  "explore": "{title}, barra a barra",
+  "point": "{label}: {value}",
+  "period": "Período",
+  "value": "Valor"
+}

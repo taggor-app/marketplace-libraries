@@ -1,0 +1,8 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "question": "How likely are you to recommend us to a friend?",
+    "lowLabel": "Not likely",
+    "highLabel": "Very likely"
+  }
+}

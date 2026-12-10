@@ -1,0 +1,15 @@
+{
+  "label": "Search",
+  "placeholder": "Search the site",
+  "clear": "Clear the search",
+  "recent": "Recent",
+  "suggestions": "Suggestions",
+  "none": "No matches. Try another word.",
+  "searching": "Searching…",
+  "count": {
+    "one": "{n} suggestion",
+    "other": "{n} suggestions"
+  },
+  "one": "1 suggestion",
+  "picked": "Selected: {label}"
+}

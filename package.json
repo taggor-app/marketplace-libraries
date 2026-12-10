@@ -1,0 +1,34 @@
+{
+  "name": "marketplace-libraries",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#test/*": "./test/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dev": "taggor dev",
+    "check": "taggor check",
+    "verify": "npm run format:check && npm run typecheck && npm test && taggor check",
+    "sync": "node scripts/sync.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@taggor/component": "1.5.0",
+    "preact": "10.29.8"
+  },
+  "devDependencies": {
+    "@vitest/browser-playwright": "5.1.2",
+    "happy-dom": "21.0.4",
+    "playwright": "1.65.2",
+    "prettier": "3.10.2",
+    "taggor": "1.5.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "license": "SEE LICENSE IN LICENSE"
+}

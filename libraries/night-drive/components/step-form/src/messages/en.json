@@ -1,0 +1,20 @@
+{
+  "form": "Project request",
+  "step": "Step",
+  "stepOf": "Step {n} of {total}: ",
+  "optional": "optional",
+  "choose": "Choose one option to continue.",
+  "tick": "Tick this box to continue.",
+  "required": "Fill in this field.",
+  "badEmail": "Enter a valid e-mail address.",
+  "badUrl": "Enter a web address, starting with https://",
+  "badTel": "Enter a valid phone number.",
+  "badNumber": "Enter a number.",
+  "back": "Back",
+  "next": "Continue",
+  "send": "Send request",
+  "done": "Done",
+  "sent": "Request sent",
+  "reply": "We will get back to you by e-mail.",
+  "yes": "Yes"
+}

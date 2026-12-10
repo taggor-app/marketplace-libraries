@@ -1,0 +1,7 @@
+{
+  "email": "Endereço de e-mail",
+  "placeholder": "voce@example.com",
+  "invalid": "Digite um e-mail válido.",
+  "done": "Você está na lista. Obrigado!",
+  "cta": "Assinar"
+}

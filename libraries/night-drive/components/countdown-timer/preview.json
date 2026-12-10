@@ -1,0 +1,6 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "until": "2027-06-01T12:00:00Z"
+  }
+}

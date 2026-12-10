@@ -1,0 +1,14 @@
+{
+  "hint": "Pick one to see the results",
+  "votes": {
+    "one": "{n} vote",
+    "other": "{n} votes"
+  },
+  "yours": "Your vote",
+  "thanks": {
+    "one": "Thanks for voting. {option} has {percent}% of {n} vote.",
+    "other": "Thanks for voting. {option} has {percent}% of {n} votes."
+  },
+  "counting": "Counting the votes…",
+  "uncounted": "Your vote is in. The results could not be loaded."
+}

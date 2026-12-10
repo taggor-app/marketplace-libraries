@@ -1,0 +1,23 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "rings": [
+      {
+        "label": "Steps",
+        "value": 52000,
+        "max": 70000
+      },
+      {
+        "label": "Workouts",
+        "value": 4,
+        "max": 5
+      },
+      {
+        "label": "Water (L)",
+        "value": 11,
+        "max": 14
+      }
+    ],
+    "heading": "Weekly goals"
+  }
+}

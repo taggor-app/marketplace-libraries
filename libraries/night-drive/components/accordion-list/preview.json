@@ -1,0 +1,20 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "items": [
+      {
+        "id": "shipping",
+        "heading": "How long does delivery take?",
+        "text": "Orders leave the warehouse within two business days. You get a tracking link by e-mail as soon as the parcel is on its way."
+      },
+      {
+        "id": "returns",
+        "heading": "Can I return an item?",
+        "text": "Yes. Send it back within 30 days in its original packaging and we refund the full amount to the payment method you used."
+      }
+    ]
+  },
+  "slots": {
+    "default": "<nd-disclosure-row id=\"payment\" heading=\"Which payment methods do you accept?\">\n  <p>\n    All major <strong>credit and debit cards</strong>, bank transfer and the most\n    common digital wallets.\n  </p>\n  <ul>\n    <li>Visa, Mastercard and American Express</li>\n    <li>Apple Pay and Google Pay</li>\n    <li>Bank transfer for orders over $500</li>\n  </ul>\n</nd-disclosure-row>\n<nd-disclosure-row id=\"support\" heading=\"How do I talk to support?\">\n  <p>\n    Write to us from the <a href=\"#\">contact page</a> on any day of the week.\n    A person answers within <em>one business day</em>.\n  </p>\n</nd-disclosure-row>"
+  }
+}

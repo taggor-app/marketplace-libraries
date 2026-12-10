@@ -1,0 +1,46 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "cards": [
+      {
+        "id": "morning",
+        "title": "Morning light",
+        "text": "Soft tones for a slow start.",
+        "hue": 62
+      },
+      {
+        "id": "water",
+        "title": "Deep water",
+        "text": "Cool blues, calm and steady.",
+        "hue": 232
+      },
+      {
+        "id": "garden",
+        "title": "Wild garden",
+        "text": "Fresh greens with a bright note.",
+        "hue": 150
+      },
+      {
+        "id": "sunset",
+        "title": "Late sunset",
+        "text": "Warm colors that glow at dusk.",
+        "hue": 28
+      },
+      {
+        "id": "night",
+        "title": "Night sky",
+        "text": "Dark violets with a quiet shine.",
+        "hue": 292
+      }
+    ],
+    "label": "Collections",
+    "start": 2
+  },
+  "methods": {
+    "next": {},
+    "previous": {},
+    "go": {
+      "index": 2
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "drop": "Drop a file here, or",
+  "dropMany": "Drop files here, or",
+  "browse": "choose from your device",
+  "limit": "Up to {size} each",
+  "remove": "Remove {name}",
+  "required": "Add a file to continue.",
+  "tooBig": "{name} is larger than {size}.",
+  "wrongType": "{name} is not a file type this field takes.",
+  "tooMany": {
+    "one": "This field takes {count} file.",
+    "other": "This field takes up to {count} files."
+  },
+  "chosen": {
+    "one": "{count} file chosen",
+    "other": "{count} files chosen"
+  }
+}

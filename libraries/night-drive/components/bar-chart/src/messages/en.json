@@ -1,0 +1,8 @@
+{
+  "total": "total",
+  "peak": "Peak: {label}",
+  "explore": "{title}, bar by bar",
+  "point": "{label}: {value}",
+  "period": "Period",
+  "value": "Value"
+}

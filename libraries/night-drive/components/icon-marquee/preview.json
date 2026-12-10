@@ -1,0 +1,56 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "items": [
+      {
+        "label": "Fast delivery",
+        "icon": "bolt"
+      },
+      {
+        "label": "Safe checkout",
+        "icon": "shield"
+      },
+      {
+        "label": "Wish lists",
+        "icon": "heart"
+      },
+      {
+        "label": "Top picks",
+        "icon": "star"
+      },
+      {
+        "label": "Ships worldwide",
+        "icon": "globe"
+      },
+      {
+        "label": "Private by default",
+        "icon": "lock"
+      },
+      {
+        "label": "Live stats",
+        "icon": "chart"
+      },
+      {
+        "label": "Same-day pickup",
+        "icon": "clock"
+      },
+      {
+        "label": "Eco packaging",
+        "icon": "leaf"
+      },
+      {
+        "label": "Easy returns",
+        "icon": "cart"
+      },
+      {
+        "label": "Friendly support",
+        "icon": "chat"
+      },
+      {
+        "label": "New arrivals",
+        "icon": "spark"
+      }
+    ],
+    "label": "Highlights"
+  }
+}

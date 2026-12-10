@@ -1,0 +1,8 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "heading": "Weekend in the mountains",
+    "text": "Three days of trails, a cabin by the lake and nothing on the calendar.",
+    "badge": "New"
+  }
+}

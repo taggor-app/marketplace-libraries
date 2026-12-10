@@ -1,0 +1,7 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "points": [152, 171, 160, 188, 203, 196, 214],
+    "labels": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+  }
+}

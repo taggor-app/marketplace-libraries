@@ -1,0 +1,18 @@
+{
+  "drop": "Solte um arquivo aqui, ou",
+  "dropMany": "Solte arquivos aqui, ou",
+  "browse": "escolha no seu aparelho",
+  "limit": "Até {size} cada",
+  "remove": "Remover {name}",
+  "required": "Adicione um arquivo para continuar.",
+  "tooBig": "{name} é maior que {size}.",
+  "wrongType": "{name} não é um tipo de arquivo que este campo aceita.",
+  "tooMany": {
+    "one": "Este campo aceita {count} arquivo.",
+    "other": "Este campo aceita até {count} arquivos."
+  },
+  "chosen": {
+    "one": "{count} arquivo escolhido",
+    "other": "{count} arquivos escolhidos"
+  }
+}

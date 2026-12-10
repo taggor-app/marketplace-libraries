@@ -1,0 +1,48 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "nodes": [
+      {
+        "label": "Forms",
+        "icon": "form",
+        "ring": 1
+      },
+      {
+        "label": "Analytics",
+        "icon": "chart",
+        "ring": 1
+      },
+      {
+        "label": "Payments",
+        "icon": "card",
+        "ring": 1
+      },
+      {
+        "label": "Newsletter",
+        "icon": "mail",
+        "ring": 2
+      },
+      {
+        "label": "Bookings",
+        "icon": "calendar",
+        "ring": 2
+      },
+      {
+        "label": "Chat",
+        "icon": "chat",
+        "ring": 2
+      },
+      {
+        "label": "Search",
+        "icon": "search",
+        "ring": 2
+      },
+      {
+        "label": "Store",
+        "icon": "cart",
+        "ring": 2
+      }
+    ],
+    "center": "Your site"
+  }
+}

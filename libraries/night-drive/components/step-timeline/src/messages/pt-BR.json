@@ -1,0 +1,6 @@
+{
+  "position": "Etapa {n} de {total}",
+  "done": "concluída",
+  "current": "em andamento",
+  "upcoming": "não iniciada"
+}

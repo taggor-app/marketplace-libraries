@@ -1,0 +1,23 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "options": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "hint": "3 to 5 business days"
+      },
+      {
+        "id": "express",
+        "label": "Express",
+        "hint": "1 to 2 business days"
+      },
+      {
+        "id": "pickup",
+        "label": "Pickup",
+        "hint": "Ready in 2 hours at the store"
+      }
+    ],
+    "label": "Delivery"
+  }
+}

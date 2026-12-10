@@ -1,0 +1,30 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "heading": "Orders this week",
+    "columns": [
+      {
+        "label": "Order",
+        "sortable": true
+      },
+      {
+        "label": "Customer",
+        "sortable": true
+      },
+      {
+        "label": "Status"
+      },
+      {
+        "label": "Total",
+        "align": "end",
+        "sortable": true
+      }
+    ],
+    "rows": [
+      ["#1042", "Maya Okafor", "Paid", "$128.00"],
+      ["#1041", "Lin Wei", "Shipped", "$64.50"],
+      ["#1040", "Ana Souza", "Pending", "$312.90"],
+      ["#1039", "Tom Becker", "Paid", "$48.00"]
+    ]
+  }
+}

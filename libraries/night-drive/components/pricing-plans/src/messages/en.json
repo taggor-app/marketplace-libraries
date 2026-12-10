@@ -1,0 +1,13 @@
+{
+  "plans": "Plans",
+  "billing": "Billing period",
+  "monthly": "Monthly",
+  "yearly": "Yearly",
+  "save": "Save {n}%",
+  "saveUpTo": "Save up to {n}%",
+  "perMonth": "/mo",
+  "billedYearly": "Billed once a year",
+  "billedMonthly": "Billed every month",
+  "popular": "Most popular",
+  "cta": "Choose {plan}"
+}

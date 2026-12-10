@@ -1,0 +1,9 @@
+{
+  "plan": "Plano por uso",
+  "usage": "{unit} por mês",
+  "upTo": "Até {n} {unit} por mês",
+  "perMonth": "/mês",
+  "price": "{price} por mês",
+  "value": "{name}: até {n} {unit}, {price} por mês",
+  "includes": "O que está incluído"
+}

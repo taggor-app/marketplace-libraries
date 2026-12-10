@@ -1,0 +1,7 @@
+{
+  "label": "Pages",
+  "previous": "Previous page",
+  "next": "Next page",
+  "page": "Page {n}",
+  "status": "Page {n} of {total}"
+}

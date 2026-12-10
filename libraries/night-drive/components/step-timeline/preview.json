@@ -1,0 +1,29 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "steps": [
+      {
+        "id": "placed",
+        "heading": "Order placed",
+        "text": "We received your order."
+      },
+      {
+        "id": "paid",
+        "heading": "Payment confirmed",
+        "text": "Your payment was approved."
+      },
+      {
+        "id": "shipped",
+        "heading": "On its way",
+        "text": "The parcel left the warehouse."
+      },
+      {
+        "id": "delivered",
+        "heading": "Delivered",
+        "text": "Handed over at your address."
+      }
+    ],
+    "label": "Order progress",
+    "current": 3
+  }
+}

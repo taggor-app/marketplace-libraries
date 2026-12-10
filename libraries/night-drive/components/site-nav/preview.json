@@ -1,0 +1,26 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "brand": "Night Drive",
+    "action": "Get started",
+    "links": [
+      {
+        "label": "Product",
+        "link": "#",
+        "current": true
+      },
+      {
+        "label": "Pricing",
+        "link": "#"
+      },
+      {
+        "label": "Guides",
+        "link": "#"
+      },
+      {
+        "label": "About",
+        "link": "#"
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "label": "Busca",
+  "placeholder": "Buscar no site",
+  "clear": "Limpar a busca",
+  "recent": "Recentes",
+  "suggestions": "Sugestões",
+  "none": "Nada encontrado. Tente outra palavra.",
+  "searching": "Buscando…",
+  "count": {
+    "one": "{n} sugestão",
+    "other": "{n} sugestões"
+  },
+  "one": "1 sugestão",
+  "picked": "Selecionado: {label}"
+}

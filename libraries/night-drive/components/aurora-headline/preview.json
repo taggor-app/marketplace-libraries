@@ -1,0 +1,10 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "lead": "Coffee that tastes",
+    "words": ["brighter", "bolder", "sweeter", "like home"],
+    "text": "Small-batch beans, roasted on Monday and at your door by Friday.",
+    "primary": "Start a subscription",
+    "secondary": "See the roasts"
+  }
+}
