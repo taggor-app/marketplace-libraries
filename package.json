@@ -18,7 +18,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@taggor/component": "1.5.0",
+    "@taggor/component": "1.5.1",
     "preact": "10.29.8"
   },
   "devDependencies": {
@@ -26,7 +26,7 @@
     "happy-dom": "21.0.4",
     "playwright": "1.65.2",
     "prettier": "3.10.2",
-    "taggor": "1.5.0",
+    "taggor": "1.5.1",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   },
