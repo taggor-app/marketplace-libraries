@@ -180,7 +180,7 @@ export default defineTaggorComponent({
     `,
   ],
   render: (props, context) => {
-    const { t, locale } = useTexts(context, props.texts);
+    const { t, locale } = useTexts(context, props.texts, en);
     const { part, emit } = context;
     const root = useRef<HTMLElement>(null);
     const seen = useSeen(root);
@@ -190,14 +190,11 @@ export default defineTaggorComponent({
     const [at, setAt] = useOwnedState(startIndex(tiers, props.selected));
     const index = clampIndex(at, tiers.length);
     const tier = tiers[index];
-    if (tier === undefined)
-      return <section class={rootClass(props.theme, seen, "root")} ref={root} />;
-
     const unit = givenText(props.unit) ?? "";
-    const price = formatPrice(locale, tier.price, props.currency);
-    const usage = formatNumber(locale, tier.upTo);
+    const price = tier === undefined ? "" : formatPrice(locale, tier.price, props.currency);
+    const usage = tier === undefined ? "" : formatNumber(locale, tier.upTo);
     const short = (value: number) => formatCompact(locale, value);
-    const features = tier.features ?? [];
+    const features = tier?.features ?? [];
 
     return (
       <section
@@ -205,28 +202,30 @@ export default defineTaggorComponent({
         ref={root}
         aria-label={t("plan")}
       >
-        <div class="head nd-rise">
-          <div class="plan">
-            <Heading level={props.level} class="name" part={part("name")}>
-              <span key={tier.id}>{tier.name}</span>
-            </Heading>
-            <p class="up">
-              <span key={tier.id}>{t("upTo", { n: usage, unit })}</span>
-            </p>
+        {tier === undefined ? null : (
+          <div class="head nd-rise">
+            <div class="plan">
+              <Heading level={props.level} class="name" part={part("name")}>
+                <span key={tier.id}>{tier.name}</span>
+              </Heading>
+              <p class="up">
+                <span key={tier.id}>{t("upTo", { n: usage, unit })}</span>
+              </p>
+            </div>
+            <nd-price-tag
+              exportparts={EXPORT_PARTS["nd-price-tag"]}
+              part={part("price")}
+              amount={tier.price}
+              currency={props.currency}
+              per={t("perMonth")}
+              size="xl"
+              label={t("price", { price })}
+              locale={locale}
+            >
+              {price}
+            </nd-price-tag>
           </div>
-          <nd-price-tag
-            exportparts={EXPORT_PARTS["nd-price-tag"]}
-            part={part("price")}
-            amount={tier.price}
-            currency={props.currency}
-            per={t("perMonth")}
-            size="xl"
-            label={t("price", { price })}
-            locale={locale}
-          >
-            {price}
-          </nd-price-tag>
-        </div>
+        )}
 
         <nd-range-slider
           exportparts={EXPORT_PARTS["nd-range-slider"]}
@@ -234,11 +233,14 @@ export default defineTaggorComponent({
           part={part("slider")}
           bare
           min={0}
-          max={tiers.length - 1}
+          max={Math.max(1, tiers.length - 1)}
           step={1}
           value={index}
+          disabled={tier === undefined}
           label={t("usage", { unit })}
-          valueText={t("value", { name: tier.name, n: usage, unit, price })}
+          valueText={
+            tier === undefined ? undefined : t("value", { name: tier.name, n: usage, unit, price })
+          }
           locale={locale}
           {...on<{ value: number }>("nd-range-slider:change", ({ value }) => {
             const next = clampIndex(value, tiers.length);

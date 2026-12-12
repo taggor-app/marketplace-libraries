@@ -386,7 +386,7 @@ export default defineTaggorComponent({
     `,
   ],
   render: (props, context) => {
-    const { t, locale } = useTexts(context, props.texts);
+    const { t, locale } = useTexts(context, props.texts, en);
     const { part, emit } = context;
     const root = useRef<HTMLElement>(null);
     const seen = useSeen(root);
@@ -445,13 +445,15 @@ export default defineTaggorComponent({
       emit("add", { color: color?.id ?? "", size: size?.id ?? "", price: amount });
     };
 
-    // Nothing to show until the page gives its content.
-    if (name === "") return <article class={rootClass(props.theme, seen, "root")} ref={root} />;
+    const pictureName =
+      name === ""
+        ? t("pictureBare", { color: color?.label ?? "" })
+        : t("picture", { name, color: color?.label ?? "" });
     return (
       <article
         class={rootClass(props.theme, seen, "root", "nd-tile")}
         ref={root}
-        aria-label={name}
+        aria-label={name === "" ? undefined : name}
         style={{
           ...(paint === undefined ? {} : { "--color": paint }),
           "--scale": String(scaleOf(sizeIndex, sizes.length)),
@@ -459,17 +461,13 @@ export default defineTaggorComponent({
       >
         <div class="art nd-rise" part={part("picture")}>
           {image === undefined ? null : (
-            <Picture
-              src={image}
-              alt={givenText(props.alt) ?? t("picture", { name, color: color?.label ?? "" })}
-              class="shot"
-            />
+            <Picture src={image} alt={givenText(props.alt) ?? pictureName} class="shot" />
           )}
           <svg
             class={cx("obj", image !== undefined && "off")}
             viewBox="0 0 240 180"
             role="img"
-            aria-label={t("picture", { name, color: color?.label ?? "" })}
+            aria-label={pictureName}
           >
             <defs>
               <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
@@ -504,15 +502,17 @@ export default defineTaggorComponent({
 
         <div class="info nd-rise">
           <div>
-            <Heading level={props.level} class="name">
-              {props.link === undefined ? (
-                name
-              ) : (
-                <a class="nd-link" href={props.link}>
-                  {name}
-                </a>
-              )}
-            </Heading>
+            {name === "" ? null : (
+              <Heading level={props.level} class="name">
+                {props.link === undefined ? (
+                  name
+                ) : (
+                  <a class="nd-link" href={props.link}>
+                    {name}
+                  </a>
+                )}
+              </Heading>
+            )}
             {blurb === undefined ? null : <p class="blurb">{blurb}</p>}
           </div>
           <nd-price-tag

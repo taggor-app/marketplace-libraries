@@ -4,5 +4,6 @@
   "size": "Tamanho",
   "add": "Adicionar ao carrinho",
   "added": "Adicionado",
-  "picture": "{name} na cor {color}"
+  "picture": "{name} na cor {color}",
+  "pictureBare": "O produto em {color}"
 }

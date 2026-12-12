@@ -132,7 +132,7 @@ export default defineTaggorComponent({
     `,
   ],
   render: (props, context) => {
-    const { t, locale } = useTexts(context, props.texts);
+    const { t, locale } = useTexts(context, props.texts, en);
     const { part, emit } = context;
     const root = useRef<HTMLDivElement>(null);
     const seen = useSeen(root);
@@ -167,7 +167,7 @@ export default defineTaggorComponent({
       };
     }, [end, visible]);
 
-    const left = end === undefined ? undefined : leftUntil(end, now);
+    const shown = end === undefined ? undefined : leftUntil(end, now);
     // The days tile is decided when the moment is set, so it never vanishes on the way.
     const withDays = useMemo(() => end !== undefined && leftUntil(end, Date.now()).days > 0, [end]);
     // `end` is emitted when the moment comes on the page, not for a moment already past.
@@ -176,13 +176,13 @@ export default defineTaggorComponent({
       ending.current = end !== undefined && !leftUntil(end, Date.now()).ended;
     }, [end]);
     useEffect(() => {
-      if (left?.ended !== true || !ending.current) return;
+      if (shown?.ended !== true || !ending.current) return;
       ending.current = false;
       emit("end", {});
-    }, [left?.ended]);
+    }, [shown?.ended]);
 
-    // Nothing to show until the page gives the moment.
-    if (left === undefined) return <div class={rootClass(props.theme, seen)} ref={root} />;
+    // Without a moment the tiles stand at zero, and nothing counts.
+    const left = shown ?? { days: 0, hours: 0, minutes: 0, seconds: 0, ended: false };
     const units: readonly Unit[] = withDays ? UNITS : UNITS.slice(1);
     const name = (unit: Unit) => t(unit, { count: left[unit] });
     const words = units

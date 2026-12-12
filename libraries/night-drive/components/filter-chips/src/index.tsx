@@ -169,7 +169,7 @@ export default defineTaggorComponent({
     `,
   ],
   render: (props, context) => {
-    const { t, locale } = useTexts(context, props.texts);
+    const { t, locale } = useTexts(context, props.texts, en);
     const { part, emit } = context;
     const root = useRef<HTMLDivElement>(null);
     const seen = useSeen(root);
@@ -195,8 +195,6 @@ export default defineTaggorComponent({
     const shown = useRef(1);
     if (count > 0) shown.current = count;
 
-    // Nothing to show until the page gives its content.
-    if (chips.length === 0) return <div class={rootClass(props.theme, seen, "root")} ref={root} />;
     return (
       <div
         class={rootClass(props.theme, seen, "root")}

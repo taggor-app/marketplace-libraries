@@ -81,6 +81,30 @@ describe("nd-vote-poll", () => {
     expect(view.transport.counts).toHaveLength(1);
   });
 
+  it("keeps the count when a site's text for it leaves out {n}", async () => {
+    const view = await mountComponent(votePoll, {
+      attrs: { "poll-id": "drinks" },
+      props: { ...props, texts: { votes: "votos", yours: "Seu voto" } },
+      tally: threeForTea,
+    });
+    await view.act();
+    await view.act(() => view.queryAll("li button")[1]?.click());
+    // "votos" alone would drop the number, so the component's own text stands.
+    expect(view.query(".foot").textContent).toBe("4 votes");
+    expect(view.query("li button[aria-pressed=true] .nd-sr").textContent).toBe(" (Seu voto)");
+  });
+
+  it("uses a site's text for the count that keeps {n}", async () => {
+    const view = await mountComponent(votePoll, {
+      attrs: { "poll-id": "drinks" },
+      props: { ...props, texts: { votes: "{n} votos" } },
+      tally: threeForTea,
+    });
+    await view.act();
+    await view.act(() => view.queryAll("li button")[0]?.click());
+    expect(view.query(".foot").textContent).toBe("4 votos");
+  });
+
   it("counts again after the vote when the first count failed, and takes it as it is", async () => {
     let calls = 0;
     const view = await mountComponent(votePoll, {

@@ -133,7 +133,7 @@ export default defineTaggorComponent({
     `,
   ],
   render: (props, context) => {
-    const { t, locale } = useTexts(context, props.texts);
+    const { t, locale } = useTexts(context, props.texts, en);
     const { part, emit } = context;
     // The page owns the starting period: a new `selected` moves the switch.
     const [period, setPeriod] = useOwnedState<Period>(props.selected);

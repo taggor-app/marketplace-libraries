@@ -443,7 +443,7 @@ export default defineTaggorComponent({
     `,
   ],
   render: (props, context) => {
-    const { t, locale } = useTexts(context, props.texts);
+    const { t, locale } = useTexts(context, props.texts, en);
     const requests = useTaggorData(context, "requests");
     const track = useTrack(context);
     const { part, emit, handle } = context;
@@ -705,8 +705,6 @@ export default defineTaggorComponent({
       ? fields.filter((field) => field.summary === true && textOf(sentAnswers[field.id]) !== "")
       : [];
 
-    // Nothing to show until the page gives its content.
-    if (steps.length === 0) return <form class={rootClass(props.theme, seen, "root")} ref={root} />;
     return (
       <form
         class={rootClass(props.theme, seen, "root", "nd-tile", sent && "sent")}

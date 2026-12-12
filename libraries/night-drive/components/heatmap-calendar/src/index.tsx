@@ -267,7 +267,7 @@ export default defineTaggorComponent({
     `,
   ],
   render: (props, context) => {
-    const { t, locale } = useTexts(context, props.texts);
+    const { t, locale } = useTexts(context, props.texts, en);
     const { part } = context;
     const root = useRef<HTMLElement>(null);
     const seen = useSeen(root);
@@ -308,9 +308,6 @@ export default defineTaggorComponent({
     const title = givenText(props.heading) ?? "";
     const column = Math.floor(current / DAYS);
 
-    // Nothing to show until the page gives its series.
-    if (values.length === 0)
-      return <figure class={rootClass(props.theme, seen, "root")} ref={root} />;
     return (
       <figure
         class={rootClass(props.theme, seen, "root")}

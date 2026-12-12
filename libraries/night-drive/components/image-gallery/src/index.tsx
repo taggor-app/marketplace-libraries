@@ -284,7 +284,7 @@ export default defineTaggorComponent({
     `,
   ],
   render: (props, context) => {
-    const { t, locale } = useTexts(context, props.texts);
+    const { t, locale } = useTexts(context, props.texts, en);
     const { part, emit, handle } = context;
     const root = useRef<HTMLDivElement>(null);
     const viewer = useRef<HTMLDialogElement>(null);
@@ -358,8 +358,6 @@ export default defineTaggorComponent({
     const name = (index: number) =>
       givenText(images[index]?.alt) ?? t("picture", { n: index + 1, total: count });
 
-    // Nothing to show until the page gives its pictures.
-    if (count === 0) return <div class={rootClass(props.theme, seen)} ref={root} />;
     return (
       <div class={rootClass(props.theme, seen)} ref={root}>
         <ul

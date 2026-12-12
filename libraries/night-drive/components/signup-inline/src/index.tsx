@@ -232,7 +232,7 @@ export default defineTaggorComponent({
     `,
   ],
   render: (props, context) => {
-    const { t, locale } = useTexts(context, props.texts);
+    const { t, locale } = useTexts(context, props.texts, en);
     const subscribers = useTaggorData(context, "subscribers");
     const track = useTrack(context);
     const { part, emit } = context;

@@ -221,19 +221,16 @@ export default defineTaggorComponent({
     `,
   ],
   render: (props, context) => {
-    const { t, locale } = useTexts(context, props.texts);
+    const { t, locale } = useTexts(context, props.texts, en);
     const root = useRef<HTMLElement>(null);
     const seen = useSeen(root);
     const plan = givenText(props.heading);
-    const label = plan === undefined ? undefined : t("cta", { plan });
+    const label = plan === undefined ? t("ctaPlain") : t("cta", { plan });
     const badge = givenText(props.badge);
     const blurb = givenText(props.blurb);
     const note = givenText(props.note);
     const price = formatPrice(locale, props.amount, props.currency);
 
-    // Nothing to show until the page gives its content.
-    if (plan === undefined)
-      return <article class={rootClass(props.theme, seen, "card")} ref={root} />;
     return (
       <article
         class={rootClass(props.theme, seen, "card", props.featured && "hot")}
@@ -241,13 +238,17 @@ export default defineTaggorComponent({
         ref={root}
       >
         {props.featured ? <span class="ring" aria-hidden="true" /> : null}
-        <div class="head">
-          <Heading level={props.level} class="name">
-            {props.heading}
-            {badge === undefined ? null : <span class="badge">{badge}</span>}
-          </Heading>
-          {blurb === undefined ? null : <p class="blurb">{blurb}</p>}
-        </div>
+        {plan === undefined && blurb === undefined ? null : (
+          <div class="head">
+            {plan === undefined ? null : (
+              <Heading level={props.level} class="name">
+                {plan}
+                {badge === undefined ? null : <span class="badge">{badge}</span>}
+              </Heading>
+            )}
+            {blurb === undefined ? null : <p class="blurb">{blurb}</p>}
+          </div>
+        )}
         <div class="cost">
           <nd-price-tag
             exportparts={EXPORT_PARTS["nd-price-tag"]}
@@ -265,27 +266,25 @@ export default defineTaggorComponent({
           <nd-check-list
             exportparts={EXPORT_PARTS["nd-check-list"]}
             items={props.features}
-            label={plan === undefined ? undefined : t("includes", { plan })}
+            label={plan === undefined ? t("includesPlain") : t("includes", { plan })}
             locale={locale}
           >
             {props.features.join(" · ")}
           </nd-check-list>
         </div>
-        {label === undefined ? null : (
-          <nd-button
-            exportparts={EXPORT_PARTS["nd-button"]}
-            label={label}
-            icon="arrow-right"
-            link={props.link}
-            variant={props.featured ? "solid" : "outline"}
-            locale={locale}
-            {...on("nd-button:press", () => {
-              context.emit("select", { heading: plan, amount: props.amount });
-            })}
-          >
-            {label}
-          </nd-button>
-        )}
+        <nd-button
+          exportparts={EXPORT_PARTS["nd-button"]}
+          label={label}
+          icon="arrow-right"
+          link={props.link}
+          variant={props.featured ? "solid" : "outline"}
+          locale={locale}
+          {...on("nd-button:press", () => {
+            context.emit("select", { heading: plan ?? "", amount: props.amount });
+          })}
+        >
+          {label}
+        </nd-button>
       </article>
     );
   },

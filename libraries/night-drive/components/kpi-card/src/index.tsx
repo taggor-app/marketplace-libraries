@@ -150,7 +150,7 @@ export default defineTaggorComponent({
     `,
   ],
   render: (props, context) => {
-    const { t, locale } = useTexts(context, props.texts);
+    const { t, locale } = useTexts(context, props.texts, en);
     const { part, emit } = context;
     const root = useRef<HTMLElement>(null);
     const seen = useSeen(root);
@@ -174,9 +174,6 @@ export default defineTaggorComponent({
       emit("change", { selected: periods[index]?.id ?? "" });
     };
 
-    // Nothing to show until the page gives its content.
-    if (periods.length === 0)
-      return <section class={rootClass(props.theme, seen, "root")} ref={root} />;
     return (
       <section
         class={rootClass(props.theme, seen, "root", "nd-tile")}

@@ -265,7 +265,7 @@ export default defineTaggorComponent({
     `,
   ],
   render: (props, context) => {
-    const { t, locale } = useTexts(context, props.texts);
+    const { t, locale } = useTexts(context, props.texts, en);
     const { part, emit } = context;
     const root = useRef<HTMLDivElement>(null);
     const seen = useSeen(root);
@@ -288,9 +288,6 @@ export default defineTaggorComponent({
       if (togglePin(index)) emit("select", { index, label: segment.label, value: segment.value });
     };
 
-    // Nothing to show until the page gives its content.
-    if (segments.length === 0)
-      return <div class={rootClass(props.theme, seen, "root")} ref={root} />;
     return (
       <div
         class={rootClass(props.theme, seen, "root", active !== null && "has")}

@@ -159,7 +159,9 @@ on an element around it).
 
 For any other language, or other wording, every component with texts of its own takes a `texts`
 prop: one text per key, on top of the built-in ones. The keys are listed in the prop's description;
-a text keeps its `{placeholders}`.
+a text that counts something ("{n} votes") keeps its `{placeholders}`: one that leaves any out is
+not used, so the number never disappears from the page, and the component's own text shows
+instead.
 
 ```html
 <nd-pricing-plans texts='{"monthly":"Monatlich","yearly":"Jährlich"}'></nd-pricing-plans>
@@ -200,8 +202,10 @@ and drags swap sides. The charts keep their left-to-right axis.
 
 ## Previews
 
-With no data a component draws nothing, or only its bare control (an empty field, a switch with
-no label), as an ordinary library does: nothing of its own ends up on a page that forgot its
-data. Each component has a `preview.json` beside it with sample content in English, which the
-test page of `taggor dev` and preview links start from and no site reads. Nothing exists only
-for previews: a form stores what it is sent, and `taggor dev` keeps that in its own local data.
+A prop the page leaves out hides only its own part: the rest of the component still shows, an
+empty card or a bare control at least (an empty field, a switch with no label), and nothing of
+its own ends up on a page that forgot its data. Only a closed overlay, or a component that is
+nothing but its list, shows nothing until it has something to show. Each component has a
+`preview.json` beside it with sample content in English, which the test page of `taggor dev` and
+preview links start from and no site reads. Nothing exists only for previews: a form stores what
+it is sent, and `taggor dev` keeps that in its own local data.

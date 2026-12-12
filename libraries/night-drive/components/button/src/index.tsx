@@ -315,7 +315,7 @@ export default defineTaggorComponent({
     `,
   ],
   render: (props, context) => {
-    const { t } = useTexts(context, props.texts);
+    const { t } = useTexts(context, props.texts, en);
     const { part, emit } = context;
     const [spot, setSpot] = useState({ x: 0, y: 0, mx: 50, my: 50 });
     const [wave, setWave] = useState(0);

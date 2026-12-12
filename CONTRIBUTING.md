@@ -64,16 +64,17 @@ Restart `npm run dev` after adding a component: it reads `taggor.json` when it s
    reads it through `useTexts(context, props.texts)`, so a site can replace any of it. Every word
    the component writes by itself, visible or for screen readers, is a message (a navigation's name,
    a placeholder, an empty table's line), never a prop with a hidden default: props are the page's
-   content and have none. Defaults are neutral, as in any library: with no data a component draws
-   nothing (or the bare control), never content of its own. Sample content lives in the component's
-   `preview.json` (props, slot HTML, CSS variables, in English), which only the test page of
-   `taggor dev` and preview links read; a test renders every preview. A component never carries a
-   mode for previews (a fake load, a form that stores nothing). The shared declarations keep the
-   library uniform: `IMAGE_PROP` and `ALT_PROP` (a drawing of the component is the fallback of
-   `image`), `levelProp` with `<Heading>`, `DISABLED_PROP`, `UNIT_PROP`, `DECIMALS_PROP`,
-   `CURRENCY_PROP`, and `sizeProp` for any `size`: the same five steps everywhere (`xs` to `xl`,
-   `md` by default), the controls on the heights of `CONTROL_PX` (28, 36, 46, 56, 66). A tag name is
-   always written out: never build one at run time.
+   content and have none. Defaults are neutral, as in any library: a prop left out hides only its
+   own part, never the whole component (an empty card or the bare control still shows), and a
+   component never draws content of its own (`tests/visible.browser.test.ts` checks it). Sample
+   content lives in the component's `preview.json` (props, slot HTML, CSS variables, in English),
+   which only the test page of `taggor dev` and preview links read; a test renders every preview.
+   A component never carries a mode for previews (a fake load, a form that stores nothing). The
+   shared declarations keep the library uniform: `IMAGE_PROP` and `ALT_PROP` (a drawing of the
+   component is the fallback of `image`), `levelProp` with `<Heading>`, `DISABLED_PROP`,
+   `UNIT_PROP`, `DECIMALS_PROP`, `CURRENCY_PROP`, and `sizeProp` for any `size`: the same five
+   steps everywhere (`xs` to `xl`, `md` by default), the controls on the heights of `CONTROL_PX`
+   (28, 36, 46, 56, 66). A tag name is always written out: never build one at run time.
 5. **Events.** A value the visitor changed is `change`; an activation is `press` (a button) or
    `select` (a choice among things); an action with a name of its own keeps it (`add`, `submit`,
    `toggle`). The detail names what changed, and never carries what a visitor typed. A component

@@ -6,8 +6,8 @@
  *   (an SVG drawn in code when the page gives no image) wakes up: the sun rises with a spring, the
  *   hills slide in and the trail draws itself;
  * - a real heading at the level the page asks for, and the drawing named for screen readers;
- * - nothing shows until the page gives a heading; the tag, the text and the button only when
- *   given; under `prefers-reduced-motion` the card is simply there;
+ * - the card and its drawing always show; the heading, the tag, the text and the button only
+ *   when given; under `prefers-reduced-motion` the card is simply there;
  * - built from other Night Drive components: `nd-button` (the card's button).
  */
 import { defineTaggorComponent, prop } from "@taggor/component";
@@ -204,7 +204,7 @@ export default defineTaggorComponent({
     `,
   ],
   render: (props, context) => {
-    const { t, locale } = useTexts(context, props.texts);
+    const { t, locale } = useTexts(context, props.texts, en);
     const { part, emit } = context;
     const root = useRef<HTMLDivElement>(null);
     const seen = useSeen(root);
@@ -214,9 +214,6 @@ export default defineTaggorComponent({
     const cta = givenText(props.cta);
     const order = (index: number) => ({ "--i": String(index) });
 
-    // Nothing to show until the page gives its content.
-    if (heading === undefined)
-      return <div class={rootClass(props.theme, seen, "root")} ref={root} />;
     return (
       <div class={rootClass(props.theme, seen, "root")} ref={root}>
         <article class="nd-tile card" part={part("card")}>
@@ -259,9 +256,11 @@ export default defineTaggorComponent({
                 {badge}
               </span>
             )}
-            <Heading level={props.level} class="title in" style={order(2)}>
-              {heading}
-            </Heading>
+            {heading === undefined ? null : (
+              <Heading level={props.level} class="title in" style={order(2)}>
+                {heading}
+              </Heading>
+            )}
             {text === undefined ? null : (
               <p class="text in" style={order(3)}>
                 {text}

@@ -106,7 +106,7 @@ export default defineTaggorComponent({
     `,
   ],
   render: (props, context) => {
-    const { t } = useTexts(context, props.texts);
+    const { t } = useTexts(context, props.texts, en);
     const { part } = context;
     const root = useRef<HTMLElement>(null);
     const seen = useSeen(root);

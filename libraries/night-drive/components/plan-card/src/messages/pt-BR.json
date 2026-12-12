@@ -1,4 +1,6 @@
 {
   "cta": "Escolher {plan}",
-  "includes": "Incluído no {plan}"
+  "includes": "Incluído no {plan}",
+  "ctaPlain": "Escolher este plano",
+  "includesPlain": "Incluído neste plano"
 }

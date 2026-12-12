@@ -118,8 +118,11 @@ describe("nd-product-card", () => {
     expect(view.queryAll("nd-segmented-control")).toHaveLength(0);
   });
 
-  it("draws nothing without a product name", async () => {
+  it("draws the rest without a product name: no heading, a picture named by its color", async () => {
     const view = await mountComponent(productCard, { props: { colors: props.colors } });
-    expect(view.query("article").childElementCount).toBe(0);
+    expect(view.query("article").childElementCount).toBeGreaterThan(0);
+    expect(view.queryAll(".name")).toHaveLength(0);
+    expect(view.query("article").hasAttribute("aria-label")).toBe(false);
+    expect(view.query("svg[role=img]").getAttribute("aria-label")).toMatch(/^The product in /);
   });
 });

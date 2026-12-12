@@ -83,7 +83,7 @@ export default defineTaggorComponent({
     `,
   ],
   render: (props, context) => {
-    const { t, locale } = useTexts(context, props.texts);
+    const { t, locale } = useTexts(context, props.texts, en);
     const amount = Math.abs(props.delta);
     // A percentage is written the way the language writes it; another unit goes after the number.
     const size =

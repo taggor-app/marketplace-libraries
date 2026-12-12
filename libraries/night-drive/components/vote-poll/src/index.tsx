@@ -290,7 +290,7 @@ export default defineTaggorComponent({
     `,
   ],
   render: (props, context) => {
-    const { t, locale } = useTexts(context, props.texts);
+    const { t, locale } = useTexts(context, props.texts, en);
     const votes = useTaggorData(context, "votes");
     const track = useTrack(context);
     const { part, emit } = context;
@@ -369,9 +369,6 @@ export default defineTaggorComponent({
           ? t("uncounted")
           : t("counting");
 
-    // Nothing to show until the page gives its content.
-    if (options.length === 0)
-      return <section class={rootClass(props.theme, seen, "root")} ref={root} />;
     return (
       <section
         class={rootClass(props.theme, seen, "root", "nd-tile", counted && "counted")}

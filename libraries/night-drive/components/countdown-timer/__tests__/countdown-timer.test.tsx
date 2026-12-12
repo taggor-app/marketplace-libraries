@@ -15,9 +15,11 @@ const digits = (view: View) =>
 const inSeconds = (seconds: number) => new Date(Date.now() + seconds * 1000).toISOString();
 
 describe("nd-countdown-timer", () => {
-  it("draws nothing until the page gives a moment", async () => {
+  it("stands at zero until the page gives a moment, and never ends", async () => {
     const view = await mountComponent(countdownTimer);
-    expect(view.queryAll("[role=timer]")).toHaveLength(0);
+    expect(view.queryAll("[role=timer]")).toHaveLength(1);
+    expect(view.queryAll(".row.ended")).toHaveLength(0);
+    expect(view.events).toHaveLength(0);
     expect(view.failures).toHaveLength(0);
   });
 

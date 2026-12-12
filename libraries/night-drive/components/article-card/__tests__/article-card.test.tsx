@@ -40,9 +40,11 @@ describe("nd-article-card", () => {
     expect(view.query("h3").textContent).toBe("Trail guide");
   });
 
-  it("draws nothing without a heading", async () => {
-    const view = await mountComponent(articleCard);
-    expect(view.queryAll("article")).toHaveLength(0);
+  it("draws the card without a heading, with only the parts the page gave", async () => {
+    const view = await mountComponent(articleCard, { attrs: { text: "A short trip." } });
+    expect(view.queryAll("article")).toHaveLength(1);
+    expect(view.queryAll("h1, h2, h3, h4, h5, h6")).toHaveLength(0);
+    expect(view.query(".text").textContent).toBe("A short trip.");
     expect(view.failures).toHaveLength(0);
   });
 

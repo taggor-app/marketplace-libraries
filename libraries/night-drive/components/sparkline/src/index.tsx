@@ -111,7 +111,6 @@ export default defineTaggorComponent({
         --y: 50;
         position: relative;
         height: 100%;
-        margin-inline-end: 6px;
         border-radius: 4px;
         cursor: crosshair;
         touch-action: pan-y;
@@ -239,7 +238,7 @@ export default defineTaggorComponent({
     `,
   ],
   render: (props, context) => {
-    const { t, locale } = useTexts(context, props.texts);
+    const { t, locale } = useTexts(context, props.texts, en);
     const root = useRef<HTMLDivElement>(null);
     const seen = useSeen(root);
     const points = props.points.filter((point) => Number.isFinite(point));

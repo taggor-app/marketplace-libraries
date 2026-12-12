@@ -22,9 +22,10 @@ const key = (view: View, name: string) =>
   viewer(view).dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true }));
 
 describe("nd-image-gallery", () => {
-  it("draws nothing until the page gives pictures", async () => {
+  it("shows no thumbnail until the page gives pictures", async () => {
     const view = await mountComponent(imageGallery);
-    expect(view.queryAll("ul, dialog")).toHaveLength(0);
+    expect(thumbs(view)).toHaveLength(0);
+    expect(viewer(view).open).toBe(false);
     expect(view.failures).toHaveLength(0);
   });
 
