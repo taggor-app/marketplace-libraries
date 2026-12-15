@@ -10,6 +10,7 @@ workspace and to list on the [marketplace](https://taggor.dev/marketplace) as a 
 | [Monospace Manifesto](libraries/monospace-manifesto)   | `mm-`  | 19         | Plain text set well: one monospace family, one ink, hard corners.  |
 | [Frosted Ledger](libraries/frosted-ledger)             | `fl-`  | 19         | Frosted glass with tight corners, hairline edges and one accent.   |
 | [Combo Breaker Arcade](libraries/combo-breaker-arcade) | `cb-`  | 19         | Arcade keys: chunky outlined caps that press down onto their edge. |
+| [Third Axis](libraries/third-axis)                     | `ta-`  | 1          | Any element, wrapped, becomes a solid, lit 3D object.              |
 
 ## Use it
 

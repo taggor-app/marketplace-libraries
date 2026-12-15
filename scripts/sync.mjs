@@ -36,6 +36,7 @@ const LIBRARIES = {
   "monospace-manifesto": "mm",
   "combo-breaker-arcade": "cb",
   "frosted-ledger": "fl",
+  "third-axis": "ta",
 };
 
 const root = join(import.meta.dirname, "..");

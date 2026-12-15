@@ -1,0 +1,10 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "view": "bottom",
+    "motion": "tilt"
+  },
+  "slots": {
+    "default": "<article style=\"width: 300px; max-width: 100%; box-sizing: border-box; padding: 22px; border-radius: 22px; background: #1d1b22; color: #f4f1ea; font-family: system-ui, sans-serif\"><span style=\"display: inline-block; padding: 3px 10px; border-radius: 999px; background: #f0763a; color: #1d1108; font-size: 12px; font-weight: 700\">New</span><h2 style=\"margin: 12px 0 6px; font-size: 20px\">Weekend in the mountains</h2><p style=\"margin: 0 0 18px; color: #b9b3a8; font-size: 14px; line-height: 1.5\">Three days of trails, a cabin by the lake and nothing on the calendar.</p><button type=\"button\" style=\"font: inherit; font-weight: 600; padding: 10px 18px; border: 0; border-radius: 999px; background: #f0763a; color: #1d1108; cursor: pointer\">Get started</button></article>"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-config/v1.json",
+  "group": "third axis",
+  "components": [
+    {
+      "name": "ta-3dfy",
+      "path": "components/3dfy"
+    }
+  ],
+  "shared": [
+    {
+      "name": "third-axis",
+      "path": "shared"
+    }
+  ]
+}

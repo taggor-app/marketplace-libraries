@@ -4,7 +4,8 @@
     "libraries/night-drive",
     "libraries/monospace-manifesto",
     "libraries/combo-breaker-arcade",
-    "libraries/frosted-ledger"
+    "libraries/frosted-ledger",
+    "libraries/third-axis"
   ],
   "components": [],
   "shared": []
