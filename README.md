@@ -35,7 +35,7 @@ names no workspace on purpose: the CLI uses the one you are signed in to.
 
 ```
 libraries/<library>/         a library, with its own tag prefix
-  components/<name>/
+  components/<name>/         or, in a library split into groups, pieces/<name>/ and blocks/<name>/
     src/index.tsx            the component
     src/<logic>.ts           pure logic, no DOM
     src/messages/*.json      its wording, one file per language
@@ -50,7 +50,10 @@ scripts/                     repository scripts
 taggor.json                  every component and shared folder (written by `npm run sync`)
 ```
 
-One `package.json` and one `taggor.json` serve every library. A component's folder has no prefix
+One `package.json` and one `taggor.json` serve every library. A library split into groups (Night
+Drive) has a `taggor.json` of its own, which the root one includes: it names the library's group
+and shared folder and includes `pieces/` and `blocks/`, each with a `taggor.json` of its group and
+components. `npm run sync` keeps all of them in step with the folders. A component's folder has no prefix
 (`price-tag`); its tag has the library's (`nd-price-tag`).
 
 ## Work on it

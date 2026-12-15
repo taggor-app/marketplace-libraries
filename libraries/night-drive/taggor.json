@@ -1,0 +1,6 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-config/v1.json",
+  "group": "night drive",
+  "include": ["pieces", "blocks"],
+  "shared": [{ "name": "night-drive", "path": "shared" }]
+}

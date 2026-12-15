@@ -6,7 +6,7 @@ below.
 
 ```
 libraries/<library>/         a library, with its own tag prefix
-  components/<name>/
+  components/<name>/         or pieces/<name>/ and blocks/<name>/, in a library split into groups
     src/index.tsx            the component: default export of defineTaggorComponent
     src/<logic>.ts           pure logic, no DOM (optional)
     src/messages/*.json      the component's own wording, one file per language
@@ -18,6 +18,12 @@ test/                        test setup and helpers for every library (imported 
 scripts/                     repository scripts
 taggor.json                  every component and shared folder (written by `npm run sync`)
 ```
+
+A library split into groups keeps a `taggor.json` of its own (its `group`, its shared folder and
+`include: ["pieces", "blocks"]`), and so does each of those folders (its `group` and its
+components). A piece is a component another one draws; a block is one nothing draws. `npm run sync`
+fills the component lists and stops if a component sits in the wrong folder. A group is written in
+lowercase: `night drive`, `pieces`, `blocks`.
 
 ## Commands
 
@@ -37,7 +43,7 @@ Restart `npm run dev` after adding a component: it reads `taggor.json` when it s
 
 ## The formula of a component
 
-1. **One folder, one tag.** `libraries/night-drive/components/price-tag/` is `nd-price-tag`: the
+1. **One folder, one tag.** `libraries/night-drive/pieces/price-tag/` is `nd-price-tag`: the
    folder has no prefix, the `name` and `tag` have the library's.
 2. **Build from the library.** Draw another component by writing its tag (`<nd-button />`); never
    copy its markup or styles. A piece becomes its own component when it means something alone (a

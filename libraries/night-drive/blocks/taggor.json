@@ -1,0 +1,206 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-config/v1.json",
+  "group": "blocks",
+  "components": [
+    {
+      "name": "nd-accordion-list",
+      "path": "accordion-list"
+    },
+    {
+      "name": "nd-action-menu",
+      "path": "action-menu"
+    },
+    {
+      "name": "nd-article-card",
+      "path": "article-card"
+    },
+    {
+      "name": "nd-aurora-headline",
+      "path": "aurora-headline"
+    },
+    {
+      "name": "nd-bar-chart",
+      "path": "bar-chart"
+    },
+    {
+      "name": "nd-breadcrumb-trail",
+      "path": "breadcrumb-trail"
+    },
+    {
+      "name": "nd-card-slider",
+      "path": "card-slider"
+    },
+    {
+      "name": "nd-cart-summary",
+      "path": "cart-summary"
+    },
+    {
+      "name": "nd-code-field",
+      "path": "code-field"
+    },
+    {
+      "name": "nd-countdown-timer",
+      "path": "countdown-timer"
+    },
+    {
+      "name": "nd-data-table",
+      "path": "data-table"
+    },
+    {
+      "name": "nd-dial-knob",
+      "path": "dial-knob"
+    },
+    {
+      "name": "nd-donut-chart",
+      "path": "donut-chart"
+    },
+    {
+      "name": "nd-empty-state",
+      "path": "empty-state"
+    },
+    {
+      "name": "nd-feature-grid",
+      "path": "feature-grid"
+    },
+    {
+      "name": "nd-file-drop",
+      "path": "file-drop"
+    },
+    {
+      "name": "nd-filter-chips",
+      "path": "filter-chips"
+    },
+    {
+      "name": "nd-heatmap-calendar",
+      "path": "heatmap-calendar"
+    },
+    {
+      "name": "nd-hover-tip",
+      "path": "hover-tip"
+    },
+    {
+      "name": "nd-icon-marquee",
+      "path": "icon-marquee"
+    },
+    {
+      "name": "nd-image-gallery",
+      "path": "image-gallery"
+    },
+    {
+      "name": "nd-kpi-card",
+      "path": "kpi-card"
+    },
+    {
+      "name": "nd-line-chart",
+      "path": "line-chart"
+    },
+    {
+      "name": "nd-modal-dialog",
+      "path": "modal-dialog"
+    },
+    {
+      "name": "nd-notice-banner",
+      "path": "notice-banner"
+    },
+    {
+      "name": "nd-orbit-rings",
+      "path": "orbit-rings"
+    },
+    {
+      "name": "nd-page-steps",
+      "path": "page-steps"
+    },
+    {
+      "name": "nd-plan-slider",
+      "path": "plan-slider"
+    },
+    {
+      "name": "nd-pricing-plans",
+      "path": "pricing-plans"
+    },
+    {
+      "name": "nd-product-card",
+      "path": "product-card"
+    },
+    {
+      "name": "nd-progress-rings",
+      "path": "progress-rings"
+    },
+    {
+      "name": "nd-quote-card",
+      "path": "quote-card"
+    },
+    {
+      "name": "nd-radial-gauge",
+      "path": "radial-gauge"
+    },
+    {
+      "name": "nd-rolling-number",
+      "path": "rolling-number"
+    },
+    {
+      "name": "nd-score-survey",
+      "path": "score-survey"
+    },
+    {
+      "name": "nd-search-suggest",
+      "path": "search-suggest"
+    },
+    {
+      "name": "nd-side-drawer",
+      "path": "side-drawer"
+    },
+    {
+      "name": "nd-signup-inline",
+      "path": "signup-inline"
+    },
+    {
+      "name": "nd-site-footer",
+      "path": "site-footer"
+    },
+    {
+      "name": "nd-site-nav",
+      "path": "site-nav"
+    },
+    {
+      "name": "nd-skeleton",
+      "path": "skeleton"
+    },
+    {
+      "name": "nd-star-rating",
+      "path": "star-rating"
+    },
+    {
+      "name": "nd-step-form",
+      "path": "step-form"
+    },
+    {
+      "name": "nd-step-timeline",
+      "path": "step-timeline"
+    },
+    {
+      "name": "nd-tab-bar",
+      "path": "tab-bar"
+    },
+    {
+      "name": "nd-tab-panel",
+      "path": "tab-panel"
+    },
+    {
+      "name": "nd-tilt-card",
+      "path": "tilt-card"
+    },
+    {
+      "name": "nd-toast-stack",
+      "path": "toast-stack"
+    },
+    {
+      "name": "nd-toggle-switch",
+      "path": "toggle-switch"
+    },
+    {
+      "name": "nd-vote-poll",
+      "path": "vote-poll"
+    }
+  ]
+}

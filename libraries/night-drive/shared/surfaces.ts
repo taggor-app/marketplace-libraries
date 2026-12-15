@@ -37,7 +37,7 @@ export const surfaceStyles = css`
     font-size: 12px;
     font-weight: 650;
     white-space: nowrap;
-    border-radius: 999px;
+    border-radius: var(--g-pill);
     color: var(--g-a-text);
     background-color: var(--g-a-soft);
   }
@@ -105,7 +105,7 @@ export const surfaceStyles = css`
     font-size: 13px;
     line-height: 1.4;
     white-space: nowrap;
-    border-radius: 999px;
+    border-radius: var(--g-pill);
     color: var(--g-raise);
     background-color: var(--g-ink);
     box-shadow: var(--g-shadow);

@@ -1,14 +1,11 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 
 import { cleanup, mountComponent } from "@taggor/component/testing";
 import { afterEach, describe, expect, it } from "vitest";
 
-const library = join(import.meta.dirname, "..");
-const names = readdirSync(join(library, "components"), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name)
-  .sort();
+import { NAMES, load, pathOf } from "./components";
+
+const names = NAMES;
 
 /**
  * The list a component is made of, and nothing else: without it there is nothing left to draw
@@ -27,12 +24,12 @@ afterEach(cleanup);
 
 describe("a prop the page leaves out", () => {
   it.each(names)("hides only its own part of nd-%s, never the whole component", async (name) => {
-    const module = (await import(`../components/${name}/src/index.tsx`)) as {
+    const module = (await load(name)) as {
       default: Parameters<typeof mountComponent>[0];
     };
-    const preview = JSON.parse(
-      readFileSync(join(library, "components", name, "preview.json"), "utf8"),
-    ) as { props?: Record<string, unknown> };
+    const preview = JSON.parse(readFileSync(pathOf(name, "preview.json"), "utf8")) as {
+      props?: Record<string, unknown>;
+    };
     const props = preview.props ?? {};
     const emptied: string[] = [];
     for (const key of Object.keys(props)) {

@@ -1,16 +1,13 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 
 import { cleanup, mountComponent } from "@taggor/component/testing";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { NAMES, load, pathOf } from "./components";
+
 type Definition = Parameters<typeof mountComponent>[0];
 
-const library = join(import.meta.dirname, "..");
-const folders = readdirSync(join(library, "components"), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name)
-  .sort();
+const folders = NAMES;
 
 afterEach(cleanup);
 
@@ -32,7 +29,7 @@ const drawn = (root: ShadowRoot): Set<string> =>
 
 describe("every component, as it mounts with no props", () => {
   it.each(folders)("%s renders without failing, and styles every class it draws", async (name) => {
-    const module = (await import(`../components/${name}/src/index.tsx`)) as { default: Definition };
+    const module = (await load(name)) as { default: Definition };
     const view = await mountComponent(module.default);
     expect(view.failures).toEqual([]);
     expect(view.warnings).toEqual([]);
@@ -62,12 +59,10 @@ describe("every component, as its preview shows it", () => {
   it.each(folders)(
     "%s has a preview that names only what it declares, and renders it without warnings",
     async (name) => {
-      const module = (await import(`../components/${name}/src/index.tsx`)) as {
+      const module = (await load(name)) as {
         default: Definition & Declared;
       };
-      const preview = JSON.parse(
-        readFileSync(join(library, "components", name, "preview.json"), "utf8"),
-      ) as Preview;
+      const preview = JSON.parse(readFileSync(pathOf(name, "preview.json"), "utf8")) as Preview;
       const { manifest } = module.default;
       const undeclared = [
         ...Object.keys(preview.props ?? {}).filter((key) => !(key in (manifest.props ?? {}))),

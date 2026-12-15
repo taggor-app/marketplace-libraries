@@ -1,11 +1,22 @@
 /**
- * Registers the components found on disk, so adding one is creating its folder. For every
- * library below (a folder of `libraries/`), each `<library>/components/<name>/src/index.tsx`
- * becomes:
+ * Registers the components found on disk, so adding one is creating its folder. A library (a
+ * folder of `libraries/`) keeps its components in one of two layouts:
  *
- * - an entry of taggor.json: `{ name: "<prefix>-<name>", path: "libraries/<library>/components/<name>" }`;
- * - a line of `<library>/tags.ts`, which types the tag for the parents that draw it;
- * - a line of `<library>/shared/parts.ts`: the `exportparts` a parent writes on its tag;
+ * - flat: each `<library>/components/<name>/src/index.tsx` is an entry of the root `taggor.json`,
+ *   `{ name: "<prefix>-<name>", path: "libraries/<library>/components/<name>" }`, and its shared
+ *   folder is listed there too;
+ * - grouped: the library has a `taggor.json` of its own, which names its `group` and shared folder
+ *   and lists folders under `include` (`pieces`, `blocks`). Each of those folders has a
+ *   `taggor.json` with its `group`, and its components are its subfolders: `pieces/<name>` is
+ *   listed there as `{ name: "<prefix>-<name>", path: "<name>" }`. The root `taggor.json` only
+ *   includes the library. In a library with `pieces/` and `blocks/`, a piece is a component another
+ *   one draws and a block is one that nothing draws; a component in the wrong one stops the sync.
+ *
+ * Every component also becomes:
+ *
+ * - a line of `<library>/tags.ts`, which types the tag for the parents that draw it, and a line of
+ *   `<library>/shared/parts.ts`: the `exportparts` a parent writes on its tag (only in a library
+ *   that keeps a `tags.ts`: one whose components draw each other);
  * - a row of a table of `<library>/README.md`, from the component's `title` and `description`:
  *   "Pieces" (drawn by another component), "Blocks built from pieces" (drawing others, with what
  *   they draw) or "Blocks in one piece" (neither).
@@ -31,34 +42,81 @@ const write = (target, content) => {
   writeFileSync(target, content);
   written.push(target);
 };
+const readJson = (target) => JSON.parse(readFileSync(target, "utf8"));
+const writeJson = (target, value) => write(target, `${JSON.stringify(value, null, 2)}\n`);
 
-/** The component folders of a library, in order. */
-const componentsOf = (library) =>
-  readdirSync(at(library, "components"), { withFileTypes: true })
+/** Whether a library keeps a `taggor.json` of its own (the grouped layout). */
+const grouped = (library) => existsSync(at(library, "taggor.json"));
+
+/** The folders of a library that hold components: `components`, or what its `taggor.json` includes. */
+const groupFoldersOf = (library) =>
+  grouped(library) ? (readJson(at(library, "taggor.json")).include ?? []) : ["components"];
+
+/** The component folders found in one folder of a library, in order. */
+const namesIn = (library, folder) =>
+  readdirSync(at(library, folder), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
-    .filter((name) => existsSync(at(library, "components", name, "src", "index.tsx")))
+    .filter((name) => existsSync(at(library, folder, name, "src", "index.tsx")))
     .sort();
 
-const file = join(root, "taggor.json");
-const config = JSON.parse(readFileSync(file, "utf8"));
-config.components = Object.entries(LIBRARIES).flatMap(([library, prefix]) =>
-  componentsOf(library).map((name) => ({
-    name: `${prefix}-${name}`,
-    path: pathOf(library, "components", name),
-  })),
-);
-config.shared = Object.keys(LIBRARIES).map((library) => ({
-  name: library,
-  path: pathOf(library, "shared"),
-}));
-write(file, `${JSON.stringify(config, null, 2)}\n`);
+/** Each component of a library and its folder, relative to the library (`pieces/button`). */
+const foldersOf = (library) => {
+  const folders = new Map();
+  for (const folder of groupFoldersOf(library)) {
+    for (const name of namesIn(library, folder)) {
+      if (folders.has(name)) {
+        throw new Error(`${library}: ${name} is in both ${folders.get(name)} and ${folder}`);
+      }
+      folders.set(name, `${folder}/${name}`);
+    }
+  }
+  return new Map([...folders].sort(([a], [b]) => (a < b ? -1 : 1)));
+};
+const componentsOf = (library) => [...foldersOf(library).keys()];
+/** Where a component's files are. */
+const sourceOf = (library, name) => at(library, foldersOf(library).get(name), "src", "index.tsx");
 
-for (const [library, prefix] of Object.entries(LIBRARIES)) {
+const file = join(root, "taggor.json");
+const config = readJson(file);
+const flat = Object.entries(LIBRARIES).filter(([library]) => !grouped(library));
+const nested = Object.keys(LIBRARIES).filter(grouped);
+const { $schema, workspace } = config;
+writeJson(file, {
+  $schema,
+  ...(workspace === undefined ? {} : { workspace }),
+  ...(nested.length === 0 ? {} : { include: nested.map((library) => pathOf(library)) }),
+  components: flat.flatMap(([library, prefix]) =>
+    componentsOf(library).map((name) => ({
+      name: `${prefix}-${name}`,
+      path: pathOf(library, "components", name),
+    })),
+  ),
+  shared: flat.map(([library]) => ({ name: library, path: pathOf(library, "shared") })),
+});
+
+// A grouped library: each included folder's `taggor.json` lists the components in it.
+for (const library of nested) {
+  const prefix = LIBRARIES[library];
+  for (const folder of groupFoldersOf(library)) {
+    const target = at(library, folder, "taggor.json");
+    const own = readJson(target);
+    own.components = namesIn(library, folder).map((name) => ({
+      name: `${prefix}-${name}`,
+      path: name,
+    }));
+    writeJson(target, own);
+  }
+}
+
+/** The libraries whose components draw each other: they keep a `tags.ts`. */
+const nesting = Object.entries(LIBRARIES).filter(([library]) => existsSync(at(library, "tags.ts")));
+
+for (const [library, prefix] of nesting) {
   const tagsFile = at(library, "tags.ts");
   const lines = componentsOf(library).map(
     (name) =>
-      `      "${prefix}-${name}": Tag<typeof import("./components/${name}/src/index").default>;`,
+      `      "${prefix}-${name}": Tag<typeof import("./${foldersOf(library).get(name)}/src/index").default>;`,
   );
   const tags = readFileSync(tagsFile, "utf8").replace(
     /(interface IntrinsicElements \{\n)[\s\S]*?(\n {4}\})/,
@@ -93,13 +151,10 @@ const partsOf = (source) => {
 // so the page can style a piece through the block that draws it. A part `button` of `nd-button`
 // is exported as `button-button`; what a child already exports from its own children passes
 // through under the same name.
-for (const [library, prefix] of Object.entries(LIBRARIES)) {
+for (const [library, prefix] of nesting) {
   const names = componentsOf(library);
   const sources = new Map(
-    names.map((name) => [
-      name,
-      readFileSync(at(library, "components", name, "src", "index.tsx"), "utf8"),
-    ]),
+    names.map((name) => [name, readFileSync(sourceOf(library, name), "utf8")]),
   );
   const drawn = (name) =>
     Array.from(
@@ -144,10 +199,7 @@ ${lines.join("\n")}
 for (const [library, prefix] of Object.entries(LIBRARIES)) {
   const names = componentsOf(library);
   const sources = new Map(
-    names.map((name) => [
-      name,
-      readFileSync(at(library, "components", name, "src", "index.tsx"), "utf8"),
-    ]),
+    names.map((name) => [name, readFileSync(sourceOf(library, name), "utf8")]),
   );
   const drawn = (name) =>
     Array.from(
@@ -161,6 +213,16 @@ for (const [library, prefix] of Object.entries(LIBRARIES)) {
       .filter((child) => sources.has(child) && child !== name)
       .sort();
   const pieces = new Set(names.flatMap(drawn));
+  // In a library split into `pieces/` and `blocks/`, the folder says what the component is.
+  const groups = groupFoldersOf(library);
+  if (groups.includes("pieces") && groups.includes("blocks")) {
+    const misplaced = names.flatMap((name) => {
+      const folder = foldersOf(library).get(name).split("/")[0];
+      const should = pieces.has(name) ? "pieces" : "blocks";
+      return folder === should ? [] : [`${prefix}-${name} belongs in ${should}/, not ${folder}/`];
+    });
+    if (misplaced.length > 0) throw new Error(`${library}:\n  ${misplaced.join("\n  ")}`);
+  }
   /** The `title` and the `description` a component declares. */
   const about = (name) => {
     const found = sources
@@ -192,6 +254,12 @@ for (const [library, prefix] of Object.entries(LIBRARIES)) {
         .filter((name) => !pieces.has(name) && drawn(name).length === 0)
         .map((name) => `| ${tag(name)} | ${about(name)} |`),
     ],
+    // A library of pieces that never draw each other lists them all in one table.
+    Components: [
+      "| Tag | What it is |",
+      "| --- | --- |",
+      ...names.map((name) => `| ${tag(name)} | ${about(name)} |`),
+    ],
   };
   const readmeFile = at(library, "README.md");
   let readme = readFileSync(readmeFile, "utf8");
@@ -210,6 +278,10 @@ for (const target of written) {
   writeFileSync(target, await prettier.format(source, { ...options, filepath: target }));
 }
 
+const count = Object.keys(LIBRARIES).reduce(
+  (sum, library) => sum + componentsOf(library).length,
+  0,
+);
 console.log(
-  `Registered ${String(config.components.length)} components and ${String(config.shared.length)} shared folder(s).`,
+  `Registered ${String(count)} components in ${String(Object.keys(LIBRARIES).length)} libraries.`,
 );

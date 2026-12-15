@@ -8,10 +8,8 @@
  * - light and dark from one token set (`light-dark()`): `theme="auto"` follows the `color-scheme`
  *   the page (or a parent component) passes down, `light` and `dark` force it;
  * - one accent (`--nd-accent`) and one radius (`--nd-radius`), both public CSS variables;
- * - one entrance: `.nd-rise` on an element makes it rise into place on first sight; `--nd-i`
- *   staggers it (a parent sets it on a child too), `--nd-delay` and `--nd-rise` tune it;
- * - motion that plays once on first sight and is off under `prefers-reduced-motion` (every
- *   animated state rests on its final value).
+ * - components show in their final state at once, with no entrance as they come into view;
+ *   motion answers the visitor and is off under `prefers-reduced-motion`.
  *
  * Public names start with `--nd-`; the tokens below (`--g-…`) are internal and may change.
  */
@@ -48,7 +46,8 @@ export const ND_CSS_VARS = {
   "--nd-radius": {
     type: "length",
     default: "22px",
-    description: "Corner radius of the large surfaces; smaller ones scale from it.",
+    description:
+      "Corner radius of the large surfaces; smaller ones scale from it, and pills and round controls square off with it at 0.",
   },
 } as const;
 
@@ -69,7 +68,7 @@ const SPRING =
  * @param display - How the element sits in the flow. A `block` also isolates its layout
  * (`contain`); an inline one keeps its text baseline, so it can sit in a line of text.
  * @returns One text: the token block on `.nd`, the theme classes, the shared helpers (`.nd-num`,
- * `.nd-sr`, `.nd-rise`) and the reduced-motion and forced-colors rules.
+ * `.nd-sr`) and the reduced-motion and forced-colors rules.
  */
 export const baseStyles = (cssVar: NdCssVar, display: HostDisplay = "block"): string => css`
   :host {
@@ -86,6 +85,8 @@ export const baseStyles = (cssVar: NdCssVar, display: HostDisplay = "block"): st
     --g-r: ${cssVar("--nd-radius")};
     --g-r2: calc(var(--g-r) * 0.64);
     --g-r3: calc(var(--g-r) * 0.42);
+    /* Pills and round controls: fully round at the default radius, square at 0. */
+    --g-pill: calc(var(--g-r) * 2);
     --g-ink: light-dark(#17130e, #f4f0e8);
     --g-ink2: color-mix(in oklab, var(--g-ink) 66%, transparent);
     --g-ink3: color-mix(in oklab, var(--g-ink) 42%, transparent);
@@ -179,20 +180,6 @@ export const baseStyles = (cssVar: NdCssVar, display: HostDisplay = "block"): st
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  /* The entrance: an element with .nd-rise waits, lower and transparent, while its root has
-     .nd-wait. --nd-i staggers it by steps, --nd-delay adds a fixed wait, --nd-rise sets how far
-     it travels. */
-  .nd-rise {
-    transition:
-      opacity 0.5s var(--g-out),
-      transform 0.7s var(--g-spring);
-    transition-delay: calc(var(--nd-i, 0) * 70ms + var(--nd-delay, 0s));
-  }
-  .nd-wait .nd-rise,
-  .nd-wait.nd-rise {
-    opacity: 0;
-    transform: translateY(var(--nd-rise, 16px));
-  }
   /* Zero specificity, so any rule of a component wins. */
   :where(.nd) :where(button, a) {
     -webkit-tap-highlight-color: transparent;
@@ -218,13 +205,8 @@ export const baseStyles = (cssVar: NdCssVar, display: HostDisplay = "block"): st
  * The class of a component's root element.
  *
  * @param theme - The `theme` prop.
- * @param seen - Whether the component has been seen (`useSeen`); `nd-wait` marks the state before.
- * Pass `true` for a component with no entrance.
  * @param extra - More classes of the component's own.
- * @returns `nd`, the theme class when one is forced, `nd-wait` before first sight, then `extra`.
+ * @returns `nd`, the theme class when one is forced, then `extra`.
  */
-export const rootClass = (
-  theme: ThemeName,
-  seen: boolean,
-  ...extra: readonly ClassName[]
-): string => cx("nd", theme !== "auto" && `nd-${theme}`, !seen && "nd-wait", ...extra);
+export const rootClass = (theme: ThemeName, ...extra: readonly ClassName[]): string =>
+  cx("nd", theme !== "auto" && `nd-${theme}`, ...extra);

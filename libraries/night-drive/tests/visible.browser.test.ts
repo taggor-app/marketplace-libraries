@@ -10,14 +10,17 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { registerChildren } from "#test/children";
 
 type Definition = Parameters<typeof mountComponent>[0];
-const modules = import.meta.glob<{ default: Definition }>("../components/*/src/index.tsx", {
+const modules = import.meta.glob<{ default: Definition }>("../{pieces,blocks}/*/src/index.tsx", {
   eager: true,
 });
 const previews = import.meta.glob<{ props?: Record<string, unknown> }>(
-  "../components/*/preview.json",
+  "../{pieces,blocks}/*/preview.json",
   { eager: true, import: "default" },
 );
 const nameOf = (path: string) => path.split("/")[2] ?? "";
+const previewOf = new Map(
+  Object.entries(previews).map(([path, preview]) => [nameOf(path), preview] as const),
+);
 const definitions = Object.entries(modules).map(
   ([path, module]) => [nameOf(path), module.default] as const,
 );
@@ -81,7 +84,7 @@ describe("a component the page gives too little", () => {
     await settle();
     if (!shows(bare.shadowRoot) && !allowed.includes("")) gone.push("given nothing");
     await cleanup();
-    const props = previews[`../components/${name}/preview.json`]?.props ?? {};
+    const props = previewOf.get(name)?.props ?? {};
     for (const key of Object.keys(props)) {
       if (allowed.includes(key)) continue;
       const { [key]: _left, ...rest } = props;

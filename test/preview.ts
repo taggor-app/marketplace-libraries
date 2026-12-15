@@ -13,14 +13,30 @@ interface Preview {
 }
 
 const root = join(import.meta.dirname, "..");
+
+/** What a `taggor.json` holds that tells where components are. */
+interface ProjectFile {
+  readonly include?: readonly string[];
+  readonly components?: readonly { name: string; path: string }[];
+}
+
+/**
+ * The components a `taggor.json` declares and those of the folders it includes, with their paths
+ * from the repository root.
+ */
+const declared = (folder: string): [string, string][] => {
+  const file = JSON.parse(readFileSync(join(root, folder, "taggor.json"), "utf8")) as ProjectFile;
+  return [
+    ...(file.components ?? []).map((entry): [string, string] => [
+      entry.name,
+      join(folder, entry.path),
+    ]),
+    ...(file.include ?? []).flatMap((included) => declared(join(folder, included))),
+  ];
+};
+
 /** Where each component lives, by tag: the registry `npm run sync` writes. */
-const folders = new Map(
-  (
-    JSON.parse(readFileSync(join(root, "taggor.json"), "utf8")) as {
-      components: { name: string; path: string }[];
-    }
-  ).components.map((entry) => [entry.name, entry.path]),
-);
+const folders = new Map(declared(""));
 
 /**
  * The props a component's preview starts from.

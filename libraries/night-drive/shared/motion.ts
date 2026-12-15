@@ -1,5 +1,5 @@
 /**
- * Motion helpers: when an entrance may play, whether a loop may run, and numbers that ease
+ * Motion helpers: whether a loop may run, and numbers that ease
  * instead of jumping. Every helper rests on the final state where the browser lacks the API or
  * the visitor asked for less motion, so nothing a visitor needs ever depends on an animation.
  */
@@ -9,36 +9,6 @@ import { useEffect, useRef, useState } from "preact/hooks";
 /** Whether the visitor asked for less motion (false where `matchMedia` does not exist). */
 export const prefersReducedMotion = (): boolean =>
   typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/**
- * Whether the element has been on screen: false until a quarter of it is visible, then true for
- * good. True from the start under reduced motion or where no `IntersectionObserver` exists.
- *
- * @param target - The element to watch (the component's root).
- * @returns Whether the entrance may play.
- */
-export const useSeen = (target: RefObject<Element>): boolean => {
-  const [seen, setSeen] = useState(
-    () => typeof IntersectionObserver === "undefined" || prefersReducedMotion(),
-  );
-  useEffect(() => {
-    const element = target.current;
-    if (seen || element === null) return;
-    const watcher = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        setSeen(true);
-        watcher.disconnect();
-      },
-      { threshold: 0.25 },
-    );
-    watcher.observe(element);
-    return () => {
-      watcher.disconnect();
-    };
-  }, [seen, target]);
-  return seen;
-};
 
 /**
  * Whether the element is on screen right now, for motion that loops (a marquee, an orbit): it runs

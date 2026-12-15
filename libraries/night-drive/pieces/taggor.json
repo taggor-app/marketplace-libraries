@@ -1,0 +1,86 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-config/v1.json",
+  "group": "pieces",
+  "components": [
+    {
+      "name": "nd-button",
+      "path": "button"
+    },
+    {
+      "name": "nd-check-box",
+      "path": "check-box"
+    },
+    {
+      "name": "nd-check-list",
+      "path": "check-list"
+    },
+    {
+      "name": "nd-chip",
+      "path": "chip"
+    },
+    {
+      "name": "nd-choice-group",
+      "path": "choice-group"
+    },
+    {
+      "name": "nd-date-field",
+      "path": "date-field"
+    },
+    {
+      "name": "nd-delta-chip",
+      "path": "delta-chip"
+    },
+    {
+      "name": "nd-disclosure-row",
+      "path": "disclosure-row"
+    },
+    {
+      "name": "nd-icon-button",
+      "path": "icon-button"
+    },
+    {
+      "name": "nd-number-stepper",
+      "path": "number-stepper"
+    },
+    {
+      "name": "nd-plan-card",
+      "path": "plan-card"
+    },
+    {
+      "name": "nd-price-tag",
+      "path": "price-tag"
+    },
+    {
+      "name": "nd-progress-bar",
+      "path": "progress-bar"
+    },
+    {
+      "name": "nd-range-slider",
+      "path": "range-slider"
+    },
+    {
+      "name": "nd-segmented-control",
+      "path": "segmented-control"
+    },
+    {
+      "name": "nd-select-menu",
+      "path": "select-menu"
+    },
+    {
+      "name": "nd-sparkline",
+      "path": "sparkline"
+    },
+    {
+      "name": "nd-success-panel",
+      "path": "success-panel"
+    },
+    {
+      "name": "nd-text-field",
+      "path": "text-field"
+    },
+    {
+      "name": "nd-user-avatar",
+      "path": "user-avatar"
+    }
+  ]
+}

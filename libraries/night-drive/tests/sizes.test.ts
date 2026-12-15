@@ -1,15 +1,9 @@
-import { readdirSync } from "node:fs";
-import { join } from "node:path";
-
 import { describe, expect, it } from "vitest";
 
 import { SIZES } from "../shared/sizes";
+import { NAMES, load } from "./components";
 
-const library = join(import.meta.dirname, "..");
-const names = readdirSync(join(library, "components"), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name)
-  .sort();
+const names = NAMES;
 
 type Definition = {
   manifest: {
@@ -19,7 +13,7 @@ type Definition = {
 
 describe("every component", () => {
   it.each(names)("%s takes the library's size scale, if it has a size", async (name) => {
-    const module = (await import(`../components/${name}/src/index.tsx`)) as {
+    const module = (await load(name)) as {
       default: Definition;
     };
     const size = module.default.manifest.props.size;

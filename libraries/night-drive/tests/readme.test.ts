@@ -1,13 +1,11 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-const library = join(import.meta.dirname, "..");
-const names = readdirSync(join(library, "components"), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name)
-  .sort();
+import { LIBRARY as library, NAMES, load } from "./components";
+
+const names = NAMES;
 const readme = readFileSync(join(library, "README.md"), "utf8");
 const rootReadme = readFileSync(join(library, "..", "..", "README.md"), "utf8");
 
@@ -15,7 +13,7 @@ type Definition = { manifest: { title: string; description: string } };
 
 describe("the README", () => {
   it.each(names)("lists nd-%s once, as it describes itself (npm run sync)", async (name) => {
-    const module = (await import(`../components/${name}/src/index.tsx`)) as {
+    const module = (await load(name)) as {
       default: Definition;
     };
     const { title, description } = module.default.manifest;
