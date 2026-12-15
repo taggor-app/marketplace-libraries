@@ -37,6 +37,7 @@ const LIBRARIES = {
   "monospace-manifesto": "mm",
   "combo-breaker-arcade": "cb",
   "frosted-ledger": "fl",
+  "micro-weather": "mw",
   "third-axis": "ta",
 };
 

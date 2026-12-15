@@ -1,0 +1,20 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-config/v1.json",
+  "group": "micro weather",
+  "components": [
+    {
+      "name": "mw-rain",
+      "path": "components/rain"
+    },
+    {
+      "name": "mw-snow",
+      "path": "components/snow"
+    }
+  ],
+  "shared": [
+    {
+      "name": "micro-weather",
+      "path": "shared"
+    }
+  ]
+}

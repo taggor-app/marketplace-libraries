@@ -6,6 +6,7 @@
     "libraries/monospace-manifesto",
     "libraries/combo-breaker-arcade",
     "libraries/frosted-ledger",
+    "libraries/micro-weather",
     "libraries/third-axis"
   ],
   "components": [],
