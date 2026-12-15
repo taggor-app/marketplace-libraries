@@ -1,0 +1,16 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-config/v1.json",
+  "group": "wandercat",
+  "components": [
+    {
+      "name": "wc-cat",
+      "path": "components/cat"
+    }
+  ],
+  "shared": [
+    {
+      "name": "wandercat",
+      "path": "shared"
+    }
+  ]
+}

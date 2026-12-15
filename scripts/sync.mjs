@@ -33,6 +33,7 @@ import * as prettier from "prettier";
 /** Each library (its folder in `libraries/`) and the tag prefix of its components. */
 const LIBRARIES = {
   "night-drive": "nd",
+  wandercat: "wc",
   "monospace-manifesto": "mm",
   "combo-breaker-arcade": "cb",
   "frosted-ledger": "fl",

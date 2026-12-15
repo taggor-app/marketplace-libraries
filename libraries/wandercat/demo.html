@@ -1,0 +1,1825 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wandercat · a cat for your website</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --accent: #e8573a;
+        --on-accent: #ffffff;
+        --page: light-dark(#f5efe5, #16130f);
+        --raised: light-dark(#fffaf2, #201c17);
+        --ink: light-dark(#1f1a15, #f3ebdf);
+        --ink2: light-dark(#4f463c, #cfc3b3);
+        --muted: light-dark(#7a6e60, #998c7b);
+        --line: light-dark(#e3d8c8, #352e26);
+        --bar-h: 60px;
+        --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+        --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      }
+      html[data-theme="light"] {
+        color-scheme: light;
+      }
+      html[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-padding-top: calc(var(--bar-h) + 12px);
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 400 16px/1.6 var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      a {
+        color: inherit;
+      }
+      code {
+        font-family: var(--mono);
+        font-size: 0.88em;
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* Bar */
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        height: var(--bar-h);
+        padding: 0 clamp(16px, 4vw, 40px);
+        background: color-mix(in srgb, var(--page) 88%, transparent);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font: 600 21px/1 var(--serif);
+        text-decoration: none;
+        letter-spacing: -0.01em;
+      }
+      .brand em {
+        color: var(--accent);
+      }
+      .nav {
+        display: flex;
+        gap: 18px;
+        font-size: 14px;
+      }
+      .nav a {
+        color: var(--muted);
+        text-decoration: none;
+      }
+      .nav a:hover,
+      .nav a[aria-current="true"] {
+        color: var(--ink);
+      }
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-left: auto;
+      }
+      .seg {
+        display: inline-flex;
+        padding: 3px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--raised);
+      }
+      .seg button {
+        padding: 4px 11px;
+        border: 0;
+        border-radius: 999px;
+        background: none;
+        color: var(--muted);
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--page);
+      }
+      .switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 0;
+        border: 0;
+        background: none;
+        font-size: 13px;
+        color: var(--ink2);
+        cursor: pointer;
+      }
+      .switch .track {
+        position: relative;
+        width: 38px;
+        height: 22px;
+        border-radius: 999px;
+        background: var(--line);
+        transition: background 0.2s ease;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+        transition: transform 0.2s ease;
+      }
+      .switch[aria-checked="true"] .track {
+        background: var(--accent);
+      }
+      .switch[aria-checked="true"] .track::after {
+        transform: translateX(16px);
+      }
+
+      /* Sections */
+      .wrap {
+        width: min(1160px, 100% - 2 * clamp(16px, 4vw, 40px));
+        margin-inline: auto;
+      }
+      .chapter {
+        position: relative;
+        padding: clamp(72px, 10vw, 128px) 0;
+        border-top: 1px solid var(--line);
+      }
+      /* Where a chapter's cats appear: on top of the element marked data-spot, at the x it names. */
+      .spot {
+        position: absolute;
+        top: 0;
+        width: 0;
+        height: 0;
+      }
+      .plate,
+      .brand-page,
+      .tempers-row,
+      .shelf,
+      .rug-step,
+      .brand-tile,
+      .settings,
+      .fact {
+        position: relative;
+      }
+      .kicker {
+        display: flex;
+        gap: 10px;
+        margin: 0 0 14px;
+        font: 600 12px/1 var(--sans);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      .kicker span {
+        color: var(--muted);
+      }
+      .chapter h2 {
+        max-width: 16ch;
+        margin: 0 0 18px;
+        font: 500 clamp(40px, 6vw, 72px)/1.02 var(--serif);
+        letter-spacing: -0.02em;
+      }
+      .lede {
+        max-width: 60ch;
+        margin: 0 0 40px;
+        font-size: 18px;
+        color: var(--ink2);
+      }
+      .tips {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        color: var(--ink2);
+      }
+      .tips li {
+        display: flex;
+        gap: 12px;
+      }
+      .tips b {
+        flex: none;
+        width: 74px;
+        font: 600 12px/1.9 var(--sans);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink);
+      }
+
+      /* Snippet */
+      .snippet {
+        position: relative;
+        margin: 0;
+        border-radius: 14px;
+        background: #1d1915;
+        color: #efe6d8;
+        box-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset;
+      }
+      .snippet figcaption {
+        padding: 12px 16px 0;
+        font: 600 11px/1 var(--sans);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #9c8f7d;
+      }
+      .snippet pre {
+        margin: 0;
+        padding: 12px 16px 16px;
+        overflow-x: auto;
+        font: 13.5px/1.7 var(--mono);
+      }
+      .snippet .copy {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        padding: 4px 10px;
+        border: 1px solid #3a332b;
+        border-radius: 999px;
+        background: none;
+        color: #cbbfae;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .snippet .copy[data-done] {
+        color: #9fdc9a;
+      }
+      .t {
+        color: #f08a6c;
+      }
+      .a {
+        color: #e9c27a;
+      }
+      .v {
+        color: #a9d39b;
+      }
+      .p {
+        color: #8a7e6e;
+      }
+
+      /* Hero */
+      .hero {
+        padding: clamp(40px, 7vw, 88px) 0 clamp(64px, 9vw, 112px);
+        border-top: 0;
+      }
+      .wordmark {
+        margin: 0;
+        font: 500 clamp(52px, 16.5vw, 240px)/0.86 var(--serif);
+        letter-spacing: -0.045em;
+        white-space: nowrap;
+      }
+      .wordmark em {
+        color: var(--accent);
+      }
+      .hero-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+        align-items: end;
+        gap: 40px;
+        margin-top: 40px;
+      }
+      .hero-row p {
+        max-width: 34ch;
+        margin: 0;
+        font: 400 clamp(22px, 2.6vw, 30px)/1.3 var(--serif);
+        color: var(--ink2);
+      }
+      .hero-row p strong {
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      /* Blog */
+      .browser {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #fbf7f0;
+        color: #2a241e;
+        color-scheme: light;
+        box-shadow: 0 30px 60px -30px rgb(60 40 20 / 0.35);
+      }
+      .browser-top {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 16px;
+        border-bottom: 1px solid #ebe2d4;
+        background: #f3ece1;
+      }
+      .dots {
+        display: flex;
+        gap: 6px;
+      }
+      .dots i {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #dccfbd;
+      }
+      .address {
+        flex: 1;
+        max-width: 360px;
+        margin: 0 auto;
+        padding: 5px 12px;
+        border-radius: 8px;
+        background: #fbf7f0;
+        font-size: 12px;
+        color: #8b7d6b;
+        text-align: center;
+      }
+      .journal {
+        padding: 0 clamp(20px, 4vw, 56px) clamp(32px, 5vw, 56px);
+      }
+      .masthead {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 22px 0 18px;
+        border-bottom: 2px solid #2a241e;
+      }
+      .masthead b {
+        font: 600 26px/1 var(--serif);
+        letter-spacing: -0.01em;
+      }
+      .masthead nav {
+        display: flex;
+        gap: 18px;
+        font-size: 13px;
+        color: #6f6252;
+      }
+      .post {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 280px;
+        gap: clamp(28px, 4vw, 56px);
+        padding-top: 36px;
+      }
+      .post-tag {
+        font: 600 12px/1 var(--sans);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #b5533a;
+      }
+      .post h3 {
+        margin: 14px 0 14px;
+        font: 500 clamp(34px, 4.6vw, 58px)/1.04 var(--serif);
+        letter-spacing: -0.02em;
+      }
+      .byline {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 26px;
+        font-size: 14px;
+        color: #7a6c5b;
+      }
+      .byline i {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: linear-gradient(140deg, #e7b98f, #b5533a);
+      }
+      .plate {
+        height: clamp(180px, 26vw, 300px);
+        margin: 0 0 30px;
+        border-radius: 12px;
+        background:
+          radial-gradient(circle at 72% 38%, #fbe3a7 0 9%, transparent 9.5%),
+          linear-gradient(transparent 62%, #c76b4a 62% 64%, #9d4d35 64%),
+          linear-gradient(180deg, #f3c58f, #e99a6f 55%, #c9765a);
+      }
+      .post-body p {
+        margin: 0 0 18px;
+        font: 400 19px/1.65 var(--serif);
+        color: #3a3129;
+      }
+      .post-body .drop::first-letter {
+        float: left;
+        margin: 6px 12px 0 0;
+        font: 500 96px/0.8 var(--serif);
+        color: #b5533a;
+      }
+      .post-body blockquote {
+        margin: 28px 0;
+        padding: 0 0 0 22px;
+        border-left: 4px solid #b5533a;
+        font: italic 400 clamp(26px, 3vw, 34px)/1.25 var(--serif);
+        color: #2a241e;
+      }
+      .aside {
+        display: grid;
+        align-content: start;
+        gap: 22px;
+      }
+      .aside-card {
+        padding: 20px;
+        border-radius: 12px;
+        background: #f1e8da;
+      }
+      .aside-card h4 {
+        margin: 0 0 10px;
+        font: 600 12px/1 var(--sans);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #7a6c5b;
+      }
+      .aside-card p {
+        margin: 0;
+        font-size: 14px;
+        color: #4b4035;
+      }
+      .aside ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: read;
+      }
+      .aside ol li {
+        counter-increment: read;
+        display: flex;
+        gap: 12px;
+        padding: 10px 0;
+        border-top: 1px solid #e2d6c4;
+        font: 500 16px/1.3 var(--serif);
+      }
+      .aside ol li::before {
+        content: counter(read);
+        font: 500 22px/1 var(--serif);
+        color: #b5533a;
+      }
+      .letter {
+        background: #2a241e;
+        color: #f3ebdf;
+      }
+      .letter h4 {
+        color: #b9ab98;
+      }
+      .letter p {
+        color: #e3d8c8;
+      }
+      .letter span {
+        display: inline-block;
+        margin-top: 14px;
+        padding: 9px 16px;
+        border-radius: 999px;
+        background: #e8573a;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .blog-foot {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+        gap: 32px;
+        align-items: start;
+        margin-top: 32px;
+      }
+      .blog-foot p {
+        margin: 0;
+        color: var(--ink2);
+      }
+
+      /* Play */
+      .shelves {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: end;
+        gap: clamp(12px, 2vw, 24px);
+        height: 340px;
+        margin-bottom: 40px;
+      }
+      .shelf {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 16px;
+        border-radius: 14px 14px 4px 4px;
+        background: var(--raised);
+        border: 1px solid var(--line);
+        font: 500 18px/1.2 var(--serif);
+      }
+      .shelf small {
+        display: block;
+        margin-top: 4px;
+        font: 400 13px/1.4 var(--sans);
+        color: var(--muted);
+      }
+      .shelf:nth-child(1) {
+        height: 38%;
+      }
+      .shelf:nth-child(2) {
+        height: 70%;
+        background: var(--accent);
+        border-color: transparent;
+        color: var(--on-accent);
+      }
+      .shelf:nth-child(2) small {
+        color: color-mix(in srgb, var(--on-accent) 80%, transparent);
+      }
+      .shelf:nth-child(3) {
+        height: 52%;
+      }
+      .shelf:nth-child(4) {
+        height: 100%;
+        background: var(--ink);
+        color: var(--page);
+        border-color: transparent;
+      }
+      .shelf:nth-child(4) small {
+        color: color-mix(in srgb, var(--page) 70%, transparent);
+      }
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+        gap: 40px;
+        align-items: start;
+      }
+
+      /* Coats */
+      .picker {
+        display: grid;
+        gap: 22px;
+        padding: 24px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--raised);
+      }
+      .field > span {
+        display: block;
+        margin-bottom: 9px;
+        font: 600 12px/1 var(--sans);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .options button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 13px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--page);
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .options button[aria-pressed="true"] {
+        border-color: var(--ink);
+        background: var(--ink);
+        color: var(--page);
+      }
+      .fur {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15);
+      }
+      .check {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .check input {
+        width: 17px;
+        height: 17px;
+        margin: 0;
+        accent-color: var(--accent);
+      }
+      .rug {
+        display: grid;
+        place-items: end center;
+        height: 260px;
+        margin-bottom: 24px;
+        border-radius: 18px;
+        background:
+          radial-gradient(
+            ellipse 60% 30% at 50% 100%,
+            color-mix(in srgb, var(--accent) 22%, transparent),
+            transparent 70%
+          ),
+          var(--raised);
+        border: 1px solid var(--line);
+      }
+      .rug-step {
+        width: 44%;
+        height: 56px;
+        border-radius: 12px 12px 0 0;
+        background: var(--ink);
+      }
+
+      /* Tempers */
+      .tempers {
+        margin-top: 40px;
+      }
+      .tempers-head {
+        margin: 0 0 16px;
+        color: var(--ink2);
+      }
+      .tempers-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+      .temper {
+        display: grid;
+        align-content: start;
+        gap: 10px;
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--raised);
+        text-align: left;
+        cursor: pointer;
+      }
+      .temper[aria-pressed="true"] {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+      .temper-name {
+        font: 500 28px/1.1 var(--serif);
+        text-transform: capitalize;
+      }
+      .temper-blurb {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .shares {
+        display: grid;
+        gap: 10px;
+        margin: 6px 0 4px;
+        padding: 0;
+        list-style: none;
+      }
+      .shares li {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 4px 10px;
+        font-size: 13.5px;
+        color: var(--ink2);
+      }
+      .shares b {
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+      }
+      .shares i {
+        grid-column: 1 / -1;
+        height: 6px;
+        border-radius: 3px;
+        background:
+          linear-gradient(var(--accent), var(--accent)) 0 / var(--share) 100% no-repeat,
+          var(--line);
+      }
+      .climb {
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+        font-size: 13.5px;
+        color: var(--ink2);
+      }
+
+      /* Company */
+      .sofa {
+        position: relative;
+        height: 300px;
+        margin-bottom: 40px;
+      }
+      .sofa-back {
+        position: absolute;
+        inset: 30px 8% 90px;
+        border-radius: 40px 40px 10px 10px;
+        background: color-mix(in srgb, var(--accent) 78%, #3a1d12);
+      }
+      .sofa-seat {
+        position: absolute;
+        inset: auto 4% 40px;
+        height: 70px;
+        border-radius: 22px;
+        background: var(--accent);
+      }
+      .sofa-arm {
+        position: absolute;
+        bottom: 40px;
+        width: 9%;
+        height: 150px;
+        border-radius: 24px 24px 8px 8px;
+        background: color-mix(in srgb, var(--accent) 85%, #3a1d12);
+      }
+      .sofa-arm:nth-of-type(3) {
+        left: 1%;
+      }
+      .sofa-arm:nth-of-type(4) {
+        right: 1%;
+      }
+      .sofa-legs {
+        position: absolute;
+        inset: auto 9% 14px;
+        height: 26px;
+        border-left: 14px solid var(--ink);
+        border-right: 14px solid var(--ink);
+      }
+
+      /* Colors */
+      .swatches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 28px;
+      }
+      .swatches button {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 6px 14px 6px 6px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--raised);
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .swatches button i {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--swatch);
+      }
+      .swatches button[aria-pressed="true"] {
+        border-color: var(--ink);
+        box-shadow: 0 0 0 1px var(--ink);
+      }
+      .brand-page {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 40px;
+      }
+      .brand-tile {
+        min-height: 150px;
+        padding: 20px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: var(--raised);
+      }
+      .brand-tile b {
+        display: block;
+        margin-bottom: 6px;
+        font: 500 22px/1.2 var(--serif);
+      }
+      .brand-tile p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .brand-tile.solid {
+        background: var(--accent);
+        border-color: transparent;
+        color: var(--on-accent);
+      }
+      .brand-tile.solid p {
+        color: color-mix(in srgb, var(--on-accent) 80%, transparent);
+      }
+
+      /* Walls */
+      .yard {
+        position: relative;
+        height: 460px;
+        margin-bottom: 40px;
+      }
+      .post-wall {
+        position: absolute;
+        bottom: 0;
+        width: clamp(56px, 8vw, 90px);
+        border-radius: 10px 10px 0 0;
+        background: var(--ink);
+      }
+      .post-wall.a {
+        left: 6%;
+        height: 100%;
+      }
+      .post-wall.b {
+        right: 6%;
+        height: 78%;
+      }
+      .ledge {
+        position: absolute;
+        left: 34%;
+        width: 32%;
+        height: 18px;
+        border-radius: 9px;
+        background: var(--accent);
+      }
+      .ledge.high {
+        top: 22%;
+      }
+      .ledge.low {
+        top: 62%;
+        left: 24%;
+        width: 22%;
+      }
+      .floor {
+        position: absolute;
+        inset: auto 0 0;
+        height: 14px;
+        border-radius: 7px;
+        background: var(--line);
+      }
+
+      /* Switch */
+      .settings {
+        display: grid;
+        gap: 0;
+        max-width: 520px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--raised);
+      }
+      .setting {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 18px 22px;
+        border-top: 1px solid var(--line);
+      }
+      .setting:first-child {
+        border-top: 0;
+      }
+      .setting b {
+        display: block;
+        font-weight: 600;
+      }
+      .setting small {
+        color: var(--muted);
+      }
+      .setting .fixed {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      /* Reference */
+      .props {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 40px;
+        font-size: 15px;
+      }
+      .props th {
+        padding: 0 16px 12px 0;
+        font: 600 12px/1 var(--sans);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-align: left;
+      }
+      .props td {
+        padding: 16px 16px 16px 0;
+        border-top: 1px solid var(--line);
+        vertical-align: top;
+        color: var(--ink2);
+      }
+      .props td:first-child code {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .props .values code {
+        display: inline-block;
+        margin: 0 4px 4px 0;
+        padding: 1px 7px;
+        border-radius: 6px;
+        background: var(--raised);
+        border: 1px solid var(--line);
+      }
+      .props .values code.is-default {
+        border-color: var(--accent);
+      }
+      .facts {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+      .fact {
+        padding: 22px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: var(--raised);
+      }
+      .fact h3 {
+        margin: 0 0 8px;
+        font: 500 22px/1.2 var(--serif);
+      }
+      .fact p {
+        margin: 0;
+        font-size: 14.5px;
+        color: var(--ink2);
+      }
+
+      @media (max-width: 900px) {
+        .nav {
+          display: none;
+        }
+        .hero-row,
+        .split,
+        .blog-foot,
+        .post {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .facts,
+        .tempers-row,
+        .brand-page {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 600px) {
+        .tools .label {
+          display: none;
+        }
+        .masthead nav {
+          display: none;
+        }
+        .shelves {
+          height: 260px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="bar">
+      <a class="brand" href="#top">Wander<em>cat</em></a>
+      <nav class="nav" aria-label="Sections" data-nav>
+        <a href="#blog">On a blog</a>
+        <a href="#play">Play</a>
+        <a href="#coats">Coats</a>
+        <a href="#company">Company</a>
+        <a href="#colors">Colors</a>
+        <a href="#walls">Walls</a>
+        <a href="#reference">Reference</a>
+      </nav>
+      <div class="tools">
+        <button class="switch" type="button" role="switch" aria-checked="true" data-cats-switch>
+          <span class="track" aria-hidden="true"></span><span class="label">Cats</span>
+        </button>
+        <div class="seg" role="group" aria-label="Theme" data-theme-switch>
+          <button type="button" aria-pressed="true" data-value="auto">Auto</button>
+          <button type="button" aria-pressed="false" data-value="light">Light</button>
+          <button type="button" aria-pressed="false" data-value="dark">Dark</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Each chapter names its cats in data-cast, and the elements they appear on in data-spot.
+           Only the cats of the chapter in view are on the page: moving on, they run off, and the
+           next chapter's cats appear on their spots once those are on screen. -->
+      <section class="chapter hero" id="hello" data-cast='[{"variant":"ginger"}]'>
+        <div class="wrap">
+          <h1 class="wordmark">Wander<em>cat</em></h1>
+          <div class="hero-row">
+            <p>
+              <strong>Who wouldn't want a cat on their website?</strong> This one naps on your
+              headlines, chases your cursor and purrs when you pet it. One tag, and it moves right
+              in.
+            </p>
+            <figure class="snippet" data-snippet data-spot="14">
+              <figcaption>Adopt one</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="chapter"
+        id="blog"
+        data-cast='[{"variant":"tuxedo","temper":"calm"}]'
+        aria-labelledby="blog-title"
+      >
+        <div class="wrap">
+          <p class="kicker">01 <span>On a blog</span></p>
+          <h2 id="blog-title">Every good blog needs a cat.</h2>
+          <p class="lede">
+            Here it is on an ordinary article. It strolls along the lines, curls up in the big
+            letters and dozes off wherever it is warmest. Your readers may stay a little longer.
+          </p>
+          <div class="browser">
+            <div class="browser-top">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="address">slowmornings.blog/essays/the-windowsill</span>
+            </div>
+            <div class="journal">
+              <div class="masthead">
+                <b>Slow Mornings</b>
+                <nav aria-label="Journal">
+                  <span>Essays</span><span>Recipes</span><span>Field notes</span><span>About</span>
+                </nav>
+              </div>
+              <div class="post">
+                <article class="post-body">
+                  <span class="post-tag">Essays · 6 min read</span>
+                  <h3>In praise of the windowsill</h3>
+                  <div class="byline"><i aria-hidden="true"></i>Mara Ellison · March 4</div>
+                  <div
+                    class="plate"
+                    data-spot="28"
+                    role="img"
+                    aria-label="A sunrise over the rooftops"
+                  ></div>
+                  <p class="drop">
+                    Some mornings start before the kettle does. The light finds the sill first, then
+                    the plants, then whoever is already curled up there, waiting for the day to warm
+                    the wood.
+                  </p>
+                  <p>
+                    A windowsill asks for very little. It is a ledge with a view, wide enough for
+                    one cup or one cat, and it holds the first sun of the day longer than any other
+                    spot in the house.
+                  </p>
+                  <blockquote>Every good morning has one warm place in it.</blockquote>
+                  <p>
+                    We spend the rest of the day trying to find that place again: a quiet table, a
+                    bench in the park, ten minutes with nothing to answer.
+                  </p>
+                </article>
+                <aside class="aside" aria-label="Sidebar">
+                  <div class="aside-card">
+                    <h4>The author</h4>
+                    <p>Mara writes about small rituals, slow cooking and the joy of doing less.</p>
+                  </div>
+                  <div class="aside-card">
+                    <h4>Most read</h4>
+                    <ol>
+                      <li>Bread that waits for you</li>
+                      <li>A list of good chairs</li>
+                      <li>Notes on rainy Sundays</li>
+                    </ol>
+                  </div>
+                  <div class="aside-card letter">
+                    <h4>The letter</h4>
+                    <p>One short essay, every Sunday morning.</p>
+                    <span>Subscribe</span>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </div>
+          <div class="blog-foot">
+            <p>
+              Nothing in this article was made for the cat. It sees the page the way your visitors
+              do, every card, image and letter, and makes itself at home. Like any cat, it naps more
+              late at night.
+            </p>
+            <figure class="snippet" data-snippet>
+              <figcaption>One line on the article</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="chapter"
+        id="play"
+        data-cast='[{"variant":"calico","temper":"playful"}]'
+        aria-labelledby="play-title"
+      >
+        <div class="wrap">
+          <p class="kicker">02 <span>Play</span></p>
+          <h2 id="play-title">It wants to play.</h2>
+          <p class="lede">
+            A playful calico with four blocks to hop between. Give it a minute: it brings out its
+            toys, stalks your cursor and pounces.
+          </p>
+          <div class="shelves">
+            <div class="shelf">Low<small>An easy hop</small></div>
+            <div class="shelf" data-spot="30">Accent<small>A fill in your color</small></div>
+            <div class="shelf">Middle<small>A short jump</small></div>
+            <div class="shelf">Tall<small>A climb</small></div>
+          </div>
+          <div class="split">
+            <ul class="tips">
+              <li><b>Pet</b>Click it, or stroke it with your cursor, and listen for the purr.</li>
+              <li>
+                <b>Hunt</b>Wiggle your cursor nearby: it crouches, rump in the air, and pounces.
+              </li>
+              <li><b>Lift</b>Scoop it up by any part: it hangs there, unimpressed.</li>
+              <li><b>Throw</b>Let go mid-swing: it twists in the air and lands on its feet.</li>
+              <li><b>Toys</b>Now and then it brings out yarn, a felt mouse or a feather.</li>
+            </ul>
+            <figure class="snippet" data-snippet>
+              <figcaption>The tags here</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter" id="coats" data-cast="picker" aria-labelledby="coats-title">
+        <div class="wrap">
+          <p class="kicker">03 <span>Coats</span></p>
+          <h2 id="coats-title">Pick your kitty.</h2>
+          <p class="lede">
+            Six coats, four sizes, three personalities. Try them on: the cat on the rug changes
+            right away, and so does its tag.
+          </p>
+          <div class="rug"><div class="rug-step" data-spot="36"></div></div>
+          <div class="split">
+            <div class="picker" data-picker>
+              <div class="field">
+                <span>variant</span>
+                <div class="options" data-option="variant">
+                  <button type="button" data-value="ginger">
+                    <i class="fur" style="background: #e98b3a"></i>ginger
+                  </button>
+                  <button type="button" data-value="tuxedo">
+                    <i
+                      class="fur"
+                      style="background: linear-gradient(90deg, #1d1d22 60%, #fff 60%)"
+                    ></i
+                    >tuxedo
+                  </button>
+                  <button type="button" data-value="calico">
+                    <i
+                      class="fur"
+                      style="background: conic-gradient(#e98b3a 0 33%, #fff 0 66%, #2b2522 0)"
+                    ></i
+                    >calico
+                  </button>
+                  <button type="button" data-value="siamese">
+                    <i
+                      class="fur"
+                      style="background: linear-gradient(135deg, #f3e6cf 55%, #5a3f30 55%)"
+                    ></i
+                    >siamese
+                  </button>
+                  <button type="button" data-value="midnight">
+                    <i class="fur" style="background: #16161c"></i>midnight
+                  </button>
+                  <button type="button" data-value="silver">
+                    <i class="fur" style="background: #9aa0a8"></i>silver
+                  </button>
+                </div>
+              </div>
+              <div class="field">
+                <span>size</span>
+                <div class="options" data-option="size">
+                  <button type="button" data-value="kitten">kitten</button>
+                  <button type="button" data-value="small">small</button>
+                  <button type="button" data-value="medium">medium</button>
+                  <button type="button" data-value="large">large</button>
+                </div>
+              </div>
+              <div class="field">
+                <span>temper</span>
+                <div class="options" data-option="temper">
+                  <button type="button" data-value="calm">calm</button>
+                  <button type="button" data-value="curious">curious</button>
+                  <button type="button" data-value="playful">playful</button>
+                </div>
+              </div>
+              <label class="check">
+                <input type="checkbox" data-untouchable />
+                <span><code>untouchable</code>: pets welcome, no picking up</span>
+              </label>
+            </div>
+            <figure class="snippet" data-snippet>
+              <figcaption>Your cat</figcaption>
+            </figure>
+          </div>
+          <div class="tempers" data-tempers>
+            <p class="tempers-head">
+              What each temper picks to do next, out of everything a cat can do. Click one to try
+              it.
+            </p>
+            <div class="tempers-row" data-spot="12">
+              <button type="button" class="temper" data-temper="calm">
+                <span class="temper-name">calm</span>
+                <span class="temper-blurb"
+                  >A homebody. Mostly naps, grooms and keeps you company.</span
+                >
+                <ul class="shares">
+                  <li data-share="napping" data-value="36">
+                    <span>Napping</span><b>36%</b><i style="--share: 36%"></i>
+                  </li>
+                  <li data-share="lounging" data-value="32">
+                    <span>Lounging and grooming</span><b>32%</b><i style="--share: 32%"></i>
+                  </li>
+                  <li data-share="strolling" data-value="14">
+                    <span>Strolling about</span><b>14%</b><i style="--share: 14%"></i>
+                  </li>
+                  <li data-share="watching" data-value="14">
+                    <span>Watching you, asking for pets</span><b>14%</b><i style="--share: 14%"></i>
+                  </li>
+                  <li data-share="playing" data-value="4">
+                    <span>Playing and zooming</span><b>4%</b><i style="--share: 4%"></i>
+                  </li>
+                </ul>
+                <span class="climb" data-climb="20"
+                  >Takes to a wall it finds <b>20%</b> of the time</span
+                >
+              </button>
+              <button type="button" class="temper" data-temper="curious">
+                <span class="temper-name">curious</span>
+                <span class="temper-blurb"
+                  >The default. A bit of everything, and an eye on you.</span
+                >
+                <ul class="shares">
+                  <li data-share="napping" data-value="24">
+                    <span>Napping</span><b>24%</b><i style="--share: 24%"></i>
+                  </li>
+                  <li data-share="lounging" data-value="24">
+                    <span>Lounging and grooming</span><b>24%</b><i style="--share: 24%"></i>
+                  </li>
+                  <li data-share="strolling" data-value="22">
+                    <span>Strolling about</span><b>22%</b><i style="--share: 22%"></i>
+                  </li>
+                  <li data-share="watching" data-value="22">
+                    <span>Watching you, asking for pets</span><b>22%</b><i style="--share: 22%"></i>
+                  </li>
+                  <li data-share="playing" data-value="9">
+                    <span>Playing and zooming</span><b>9%</b><i style="--share: 9%"></i>
+                  </li>
+                </ul>
+                <span class="climb" data-climb="40"
+                  >Takes to a wall it finds <b>40%</b> of the time</span
+                >
+              </button>
+              <button type="button" class="temper" data-temper="playful">
+                <span class="temper-name">playful</span>
+                <span class="temper-blurb"
+                  >Never still for long. Plays, hunts and climbs the most.</span
+                >
+                <ul class="shares">
+                  <li data-share="napping" data-value="16">
+                    <span>Napping</span><b>16%</b><i style="--share: 16%"></i>
+                  </li>
+                  <li data-share="lounging" data-value="17">
+                    <span>Lounging and grooming</span><b>17%</b><i style="--share: 17%"></i>
+                  </li>
+                  <li data-share="strolling" data-value="23">
+                    <span>Strolling about</span><b>23%</b><i style="--share: 23%"></i>
+                  </li>
+                  <li data-share="watching" data-value="21">
+                    <span>Watching you, asking for pets</span><b>21%</b><i style="--share: 21%"></i>
+                  </li>
+                  <li data-share="playing" data-value="23">
+                    <span>Playing and zooming</span><b>23%</b><i style="--share: 23%"></i>
+                  </li>
+                </ul>
+                <span class="climb" data-climb="55"
+                  >Takes to a wall it finds <b>55%</b> of the time</span
+                >
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="chapter"
+        id="company"
+        data-cast='[{"variant":"silver","size":"large","temper":"calm"},{"variant":"midnight"},{"variant":"ginger","size":"kitten","temper":"playful"}]'
+        aria-labelledby="company-title"
+      >
+        <div class="wrap">
+          <p class="kicker">04 <span>Company</span></p>
+          <h2 id="company-title">One cat is lovely. Three is a household.</h2>
+          <p class="lede">
+            Add as many as you like. They all share one stage, one canvas and one animation loop, so
+            a whole family is as light on your page as a single kitten.
+          </p>
+          <div class="sofa" aria-hidden="true">
+            <div class="sofa-back"></div>
+            <div class="sofa-seat" data-spot="16,44,72"></div>
+            <div class="sofa-arm"></div>
+            <div class="sofa-arm"></div>
+            <div class="sofa-legs"></div>
+          </div>
+          <div class="split">
+            <ul class="tips">
+              <li><b>Calm</b>The big silver, who mostly naps and grooms.</li>
+              <li><b>Curious</b>The midnight, into a bit of everything.</li>
+              <li><b>Playful</b>The kitten, who never sits still.</li>
+            </ul>
+            <figure class="snippet" data-snippet>
+              <figcaption>The tags here</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="chapter"
+        id="colors"
+        data-cast='[{"variant":"siamese","color":"var(--accent)"},{"variant":"tuxedo","markings":"var(--accent)"}]'
+        aria-labelledby="colors-title"
+      >
+        <div class="wrap">
+          <p class="kicker">05 <span>Colors</span></p>
+          <h2 id="colors-title">Dressed in your colors.</h2>
+          <p class="lede">
+            <code>color</code> dyes the fur and keeps the coat's pattern, and
+            <code>markings</code> tints only the pattern. Both take any CSS color, custom properties
+            included, and update as your page changes. Pick a brand color:
+          </p>
+          <div class="swatches" role="group" aria-label="Brand color" data-swatches>
+            <button
+              type="button"
+              aria-pressed="true"
+              data-accent="#e8573a"
+              style="--swatch: #e8573a"
+            >
+              <i></i>Persimmon
+            </button>
+            <button
+              type="button"
+              aria-pressed="false"
+              data-accent="#2f6fdb"
+              style="--swatch: #2f6fdb"
+            >
+              <i></i>Cobalt
+            </button>
+            <button
+              type="button"
+              aria-pressed="false"
+              data-accent="#2f8f5b"
+              style="--swatch: #2f8f5b"
+            >
+              <i></i>Fern
+            </button>
+            <button
+              type="button"
+              aria-pressed="false"
+              data-accent="#7c4dcc"
+              style="--swatch: #7c4dcc"
+            >
+              <i></i>Violet
+            </button>
+            <button
+              type="button"
+              aria-pressed="false"
+              data-accent="#e0a41b"
+              style="--swatch: #e0a41b"
+            >
+              <i></i>Saffron
+            </button>
+          </div>
+          <div class="brand-page" data-spot="10,44">
+            <div class="brand-tile solid">
+              <b>Plans</b>
+              <p>A tile in your brand color.</p>
+            </div>
+            <div class="brand-tile">
+              <b>Features</b>
+              <p>A plain tile, for comparison.</p>
+            </div>
+            <div class="brand-tile">
+              <b>Support</b>
+              <p>Colors update live.</p>
+            </div>
+          </div>
+          <figure class="snippet" data-snippet>
+            <figcaption>The tags here</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section
+        class="chapter"
+        id="walls"
+        data-cast='[{"variant":"silver","temper":"playful"}]'
+        aria-labelledby="walls-title"
+      >
+        <div class="wrap">
+          <p class="kicker">06 <span>Walls</span></p>
+          <h2 id="walls-title">Up the walls, and always on its feet.</h2>
+          <p class="lede">
+            Anything taller than a cat is something to climb, the sides of the window included. Now
+            and then it races up a post, takes a look around and hops off onto a ledge.
+          </p>
+          <div class="yard" aria-hidden="true">
+            <div class="post-wall a"></div>
+            <div class="post-wall b"></div>
+            <div class="ledge high" data-spot="30"></div>
+            <div class="ledge low"></div>
+            <div class="floor"></div>
+          </div>
+          <div class="split">
+            <ul class="tips">
+              <li><b>Throw</b>Toss it at a post: it clings on.</li>
+              <li><b>Drop</b>Let go from up high: it twists and lands on its feet.</li>
+              <li><b>Ledges</b>Just out of reach? It hooks the edge and hauls itself up.</li>
+            </ul>
+            <figure class="snippet" data-snippet>
+              <figcaption>The tags here</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="chapter"
+        id="switch"
+        data-cast='[{"variant":"midnight","temper":"calm"}]'
+        aria-labelledby="switch-title"
+      >
+        <div class="wrap">
+          <p class="kicker">07 <span>A switch for visitors</span></p>
+          <h2 id="switch-title">Off when your visitors want quiet.</h2>
+          <p class="lede">
+            Bind <code>enabled</code> to a preference on your site. Switched off, the cat trots off
+            the screen with its toys; switched back on, it pops right back in. The switch below and
+            the one at the top control every cat on this page.
+          </p>
+          <div class="split">
+            <div class="settings" data-spot="62">
+              <div class="setting">
+                <span><b>Show the cat</b><small>A furry companion on every page</small></span>
+                <button
+                  class="switch"
+                  type="button"
+                  role="switch"
+                  aria-checked="true"
+                  data-cats-switch
+                >
+                  <span class="track" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="setting">
+                <span><b>Reduced motion</b><small>From the visitor's system setting</small></span>
+                <span class="fixed" data-motion>Off</span>
+              </div>
+            </div>
+            <figure class="snippet" data-snippet>
+              <figcaption>The tags here</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="chapter"
+        id="reference"
+        data-cast='[{"variant":"ginger","size":"kitten"}]'
+        aria-labelledby="reference-title"
+      >
+        <div class="wrap">
+          <p class="kicker">08 <span>Reference</span></p>
+          <h2 id="reference-title">Seven props, endless purrs.</h2>
+          <p class="lede">
+            Every prop is an attribute on the tag. Leave them all out and you get a curious,
+            medium-sized ginger.
+          </p>
+          <table class="props" data-props>
+            <thead>
+              <tr>
+                <th scope="col">Prop</th>
+                <th scope="col">Values</th>
+                <th scope="col">What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-prop="variant">
+                <td><code>variant</code></td>
+                <td class="values">
+                  <code class="is-default">ginger</code><code>tuxedo</code><code>calico</code
+                  ><code>siamese</code><code>midnight</code><code>silver</code>
+                </td>
+                <td>The coat.</td>
+              </tr>
+              <tr data-prop="size">
+                <td><code>size</code></td>
+                <td class="values">
+                  <code>kitten</code><code>small</code><code class="is-default">medium</code
+                  ><code>large</code>
+                </td>
+                <td>How big it is.</td>
+              </tr>
+              <tr data-prop="temper">
+                <td><code>temper</code></td>
+                <td class="values">
+                  <code>calm</code><code class="is-default">curious</code><code>playful</code>
+                </td>
+                <td>How it spends its day: mostly napping, a bit of everything, or playing.</td>
+              </tr>
+              <tr data-prop="untouchable">
+                <td><code>untouchable</code></td>
+                <td class="values"><code>true</code><code class="is-default">false</code></td>
+                <td>Visitors cannot pick it up; stroking it still makes it purr.</td>
+              </tr>
+              <tr data-prop="color">
+                <td><code>color</code></td>
+                <td class="values"><code>any CSS color</code></td>
+                <td>Dyes the fur. Shading, pale parts and outline are worked out from it.</td>
+              </tr>
+              <tr data-prop="markings">
+                <td><code>markings</code></td>
+                <td class="values"><code>any CSS color</code></td>
+                <td>Colors the coat's pattern: stripes, bib and socks, patches or points.</td>
+              </tr>
+              <tr data-prop="enabled">
+                <td><code>enabled</code></td>
+                <td class="values"><code class="is-default">on</code><code>off</code></td>
+                <td>Off, the cat runs off the screen and fades away with its toys.</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="facts">
+            <div class="fact" data-spot="30">
+              <h3>Where it walks</h3>
+              <p>
+                Cards, borders, images, video and every letter of your text. It leaves hidden and
+                clipped content alone, and slips under a sticky header.
+              </p>
+            </div>
+            <div class="fact">
+              <h3>Polite by design</h3>
+              <p>
+                Hidden from assistive technology and drawn on a layer that ignores the pointer,
+                except on a cat or a toy. With reduced motion on, it lies still and still purrs.
+              </p>
+            </div>
+            <div class="fact">
+              <h3>Light as a kitten</h3>
+              <p>
+                One canvas and one loop for every cat. A resting cat costs next to nothing, and the
+                loop pauses with the tab and stops when the last cat leaves.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (() => {
+        const TAG = "wc-cat";
+        /** How long a cat switched off takes to run off the screen, at most, before its tag goes. */
+        const LEAVE_MS = 4000;
+        /** How long a chapter's spot stays in view before its cats are called in. */
+        const SETTLE_MS = 300;
+        const ORDER = ["variant", "size", "temper", "color", "markings", "untouchable", "enabled"];
+        const root = document.documentElement;
+
+        // Theme: drives the page's color-scheme.
+        const themeSwitch = document.querySelector("[data-theme-switch]");
+        themeSwitch.addEventListener("click", (event) => {
+          const button = event.target.closest("button");
+          if (!button) return;
+          for (const other of themeSwitch.querySelectorAll("button"))
+            other.setAttribute("aria-pressed", String(other === button));
+          if (button.dataset.value === "auto") delete root.dataset.theme;
+          else root.dataset.theme = button.dataset.value;
+        });
+
+        // Brand color: the page's accent, which the cats of the Colors chapter wear.
+        const swatches = document.querySelector("[data-swatches]");
+        swatches.addEventListener("click", (event) => {
+          const button = event.target.closest("button");
+          if (!button) return;
+          for (const other of swatches.querySelectorAll("button"))
+            other.setAttribute("aria-pressed", String(other === button));
+          root.style.setProperty("--accent", button.dataset.accent);
+        });
+
+        const motion = matchMedia("(prefers-reduced-motion: reduce)");
+        const motionLabel = document.querySelector("[data-motion]");
+        const showMotion = () => (motionLabel.textContent = motion.matches ? "On" : "Off");
+        motion.addEventListener("change", showMotion);
+        showMotion();
+
+        // Code: each chapter shows the tags of its cats.
+        const escape = (text) =>
+          text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const line = (spec) => {
+          const attrs = ORDER.filter((name) => spec[name] !== undefined && spec[name] !== false)
+            .map((name) =>
+              spec[name] === true
+                ? ` <span class="a">${name}</span>`
+                : ` <span class="a">${name}</span><span class="p">=</span><span class="v">"${escape(spec[name])}"</span>`,
+            )
+            .join("");
+          return `<span class="p">&lt;</span><span class="t">${TAG}</span>${attrs}<span class="p">&gt;&lt;/</span><span class="t">${TAG}</span><span class="p">&gt;</span>`;
+        };
+        const text = (spec) =>
+          `<${TAG}${ORDER.filter((name) => spec[name] !== undefined && spec[name] !== false)
+            .map((name) => (spec[name] === true ? ` ${name}` : ` ${name}="${spec[name]}"`))
+            .join("")}></${TAG}>`;
+
+        const copyText = async (value) => {
+          try {
+            await navigator.clipboard.writeText(value);
+            return true;
+          } catch {
+            const area = document.createElement("textarea");
+            area.value = value;
+            area.setAttribute("readonly", "");
+            area.style.position = "fixed";
+            area.style.opacity = "0";
+            document.body.append(area);
+            area.select();
+            const done = document.execCommand("copy");
+            area.remove();
+            return done;
+          }
+        };
+
+        // The Coats chapter: one cat, set from the picker.
+        const picked = { variant: "ginger", size: "medium", temper: "curious", untouchable: false };
+        const picker = document.querySelector("[data-picker]");
+        const tempers = document.querySelectorAll("[data-temper]");
+        for (const card of tempers)
+          card.addEventListener("click", () => {
+            picked.temper = card.dataset.temper;
+            changed();
+          });
+        const showPicked = () => {
+          for (const card of tempers)
+            card.setAttribute("aria-pressed", String(card.dataset.temper === picked.temper));
+          for (const group of picker.querySelectorAll("[data-option]"))
+            for (const button of group.querySelectorAll("button"))
+              button.setAttribute(
+                "aria-pressed",
+                String(button.dataset.value === picked[group.dataset.option]),
+              );
+        };
+        /** Only the props that differ from the defaults, as the tag would be written. */
+        const pickedSpec = () => ({
+          variant: picked.variant,
+          size: picked.size === "medium" ? undefined : picked.size,
+          temper: picked.temper === "curious" ? undefined : picked.temper,
+          untouchable: picked.untouchable,
+        });
+
+        const chapters = [...document.querySelectorAll("[data-cast]")].map((section) => ({
+          section,
+          // Each spot is a place the chapter's cats can appear on, and names an x for each cat
+          // (a share of its width). A chapter with several spots uses the one on screen.
+          spots: [...section.querySelectorAll("[data-spot]")].map((element) => ({
+            element,
+            xs: element.dataset.spot.split(",").map(Number),
+          })),
+          specs: () =>
+            section.dataset.cast === "picker" ? [pickedSpec()] : JSON.parse(section.dataset.cast),
+          snippets: [...section.querySelectorAll("[data-snippet]")],
+        }));
+
+        const fillSnippets = (chapter) => {
+          const specs = chapter.specs();
+          for (const figure of chapter.snippets) {
+            let pre = figure.querySelector("pre");
+            if (!pre) {
+              pre = document.createElement("pre");
+              const button = document.createElement("button");
+              button.type = "button";
+              button.className = "copy";
+              button.textContent = "Copy";
+              button.addEventListener("click", async () => {
+                const done = await copyText(chapter.specs().map(text).join("\n"));
+                button.textContent = done ? "Copied" : "Select and copy";
+                button.toggleAttribute("data-done", done);
+                setTimeout(() => {
+                  button.textContent = "Copy";
+                  button.removeAttribute("data-done");
+                }, 1600);
+              });
+              figure.append(pre, button);
+            }
+            pre.innerHTML = `<code>${specs.map(line).join("\n")}</code>`;
+          }
+        };
+        for (const chapter of chapters) fillSnippets(chapter);
+
+        // The cast: the cats of the chapter in view. Moving to another chapter sends them off and
+        // puts that chapter's cats on its spots.
+        let on = true;
+        let current = null;
+        let cats = [];
+        // A chapter left behind switches its cats off: they run off the screen on their own, and
+        // their tags go once they are gone. The switch for visitors leaves them be on their way.
+        const leave = (cat) => {
+          const place = cat.parentElement;
+          if (!on) return place.remove();
+          cat.setAttribute("enabled", "off");
+          setTimeout(() => place.remove(), LEAVE_MS);
+        };
+        const apply = (cat, spec) => {
+          for (const name of ORDER) {
+            if (name === "enabled") continue;
+            const value = spec[name];
+            if (value === undefined || value === false) cat.removeAttribute(name);
+            else cat.setAttribute(name, value === true ? "" : value);
+          }
+        };
+        const callIn = (chapter, spot) => {
+          if (chapter === current) return;
+          for (const cat of cats) leave(cat);
+          current = chapter;
+          cats = chapter.specs().map((spec, index) => {
+            const place = document.createElement("span");
+            place.className = "spot";
+            place.style.left = `${spot.xs[index % spot.xs.length]}%`;
+            const cat = document.createElement(TAG);
+            apply(cat, spec);
+            cat.setAttribute("enabled", on ? "on" : "off");
+            place.append(cat);
+            spot.element.append(place);
+            return cat;
+          });
+          const links = document.querySelectorAll("[data-nav] a");
+          for (const link of links)
+            link.setAttribute(
+              "aria-current",
+              String(link.getAttribute("href") === `#${chapter.section.id}`),
+            );
+        };
+
+        picker.addEventListener("click", (event) => {
+          const button = event.target.closest("[data-option] button");
+          if (!button) return;
+          picked[button.closest("[data-option]").dataset.option] = button.dataset.value;
+          changed();
+        });
+        picker.querySelector("[data-untouchable]").addEventListener("change", (event) => {
+          picked.untouchable = event.target.checked;
+          changed();
+        });
+        const coats = chapters.find((chapter) => chapter.section.dataset.cast === "picker");
+        const changed = () => {
+          showPicked();
+          fillSnippets(coats);
+          // The cat on the rug changes in place.
+          if (current === coats) apply(cats[0], pickedSpec());
+        };
+        showPicked();
+
+        // The switch for visitors, in the bar and in the Switch chapter.
+        const switches = document.querySelectorAll("[data-cats-switch]");
+        for (const button of switches)
+          button.addEventListener("click", () => {
+            on = !on;
+            for (const other of switches) other.setAttribute("aria-checked", String(on));
+            for (const cat of cats) cat.setAttribute("enabled", on ? "on" : "off");
+          });
+        const switchChapter = chapters.find((chapter) => chapter.section.id === "switch");
+        const showEnabled = () => {
+          const spec = JSON.parse(switchChapter.section.dataset.cast)[0];
+          switchChapter.specs = () => [{ ...spec, enabled: on ? "on" : "off" }];
+          fillSnippets(switchChapter);
+        };
+        for (const button of switches) button.addEventListener("click", showEnabled);
+        showEnabled();
+
+        // The chapter in view: of the spots on screen, below the bar, the one nearest a line a
+        // little above the middle. None on screen: the cats stay where they are.
+        const bar = document.querySelector(".bar");
+        let timer = 0;
+        const look = () => {
+          const line = innerHeight * 0.45;
+          const top = bar.getBoundingClientRect().bottom + 24;
+          let best = null;
+          let distance = Infinity;
+          for (const chapter of chapters) {
+            for (const spot of chapter.spots) {
+              const box = spot.element.getBoundingClientRect();
+              if (box.top < top || box.top > innerHeight - 48) continue;
+              const off = Math.abs(box.top - line);
+              if (off < distance) {
+                distance = off;
+                best = { chapter, spot };
+              }
+            }
+          }
+          clearTimeout(timer);
+          if (best === null) return;
+          const { chapter, spot } = best;
+          timer = setTimeout(() => callIn(chapter, spot), current === null ? 0 : SETTLE_MS);
+        };
+        addEventListener("scroll", look, { passive: true });
+        addEventListener("resize", look);
+        look();
+      })();
+    </script>
+  </body>
+</html>

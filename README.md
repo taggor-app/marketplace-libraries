@@ -11,6 +11,7 @@ workspace and to list on the [marketplace](https://taggor.dev/marketplace) as a 
 | [Frosted Ledger](libraries/frosted-ledger)             | `fl-`  | 19         | Frosted glass with tight corners, hairline edges and one accent.   |
 | [Combo Breaker Arcade](libraries/combo-breaker-arcade) | `cb-`  | 19         | Arcade keys: chunky outlined caps that press down onto their edge. |
 | [Third Axis](libraries/third-axis)                     | `ta-`  | 1          | Any element, wrapped, becomes a solid, lit 3D object.              |
+| [Wandercat](libraries/wandercat)                       | `wc-`  | 1          | A cat that walks on the page, naps, hunts the pointer and purrs.   |
 
 ## Use it
 
