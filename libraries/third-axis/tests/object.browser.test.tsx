@@ -10,7 +10,7 @@ import { page, userEvent } from "vitest/browser";
 
 import threeDfy from "../components/3dfy/src/index";
 import { taWorkshop } from "../shared/dom/workshop";
-import { block, canvasOf, during, paintedBox, pixelAt, settle } from "./support";
+import { block, canvasOf, during, paintedBox, pixelAt, settle, steady } from "./support";
 
 afterEach(async () => {
   await cleanup();
@@ -169,19 +169,24 @@ describe("the page around an object", () => {
         "display: flex; justify-content: flex-end; align-items: center; height: 220px; padding-right: 8px; background: #e5e7eb",
         `<ta-3dfy id="inner" thickness="14" material="gloss"><button style="width: 68px; height: 68px; border: 0; border-radius: 50%; background: #f97316">Play</button></ta-3dfy>`,
       );
-      await mountComponent(threeDfy, {
+      const view3d = await mountComponent(threeDfy, {
         attrs: { view, thickness: "34" },
         slots: { default: content },
       });
-      await during(1200);
+      // Measured once both objects have drawn and stopped moving, however long that takes.
+      const frame = () =>
+        content.querySelector("#inner")?.shadowRoot?.querySelector<HTMLElement>(".frame");
+      await during(300);
+      expect(
+        await steady(() =>
+          [view3d.query(".object").style.transform, frame()?.getAttribute("style") ?? ""].join("|"),
+        ),
+      ).toBe(true);
       const root = document.documentElement;
       expect(root.scrollWidth).toBe(root.clientWidth);
-      const frame = content
-        .querySelector("#inner")
-        ?.shadowRoot?.querySelector<HTMLElement>(".frame")
-        ?.getBoundingClientRect();
-      expect(frame?.width).toBeGreaterThan(0);
-      expect(frame?.right).toBeLessThanOrEqual(root.clientWidth + 0.5);
+      const drawn = frame()?.getBoundingClientRect();
+      expect(drawn?.width).toBeGreaterThan(0);
+      expect(drawn?.right).toBeLessThanOrEqual(root.clientWidth + 0.5);
     },
   );
 
@@ -681,8 +686,10 @@ describe("dragging inside a tilting object", () => {
       );
     at("pointermove", 40, 40, 0);
     at("pointerdown", 40, 40, 1);
-    await during(700);
-    const held = object.style.transform;
+    // The press eases it back toward the floor: the pose is read once it has settled.
+    const pose = () => object.style.transform;
+    expect(await steady(pose)).toBe(true);
+    const held = pose();
     expect(held).toContain("rotate");
     // Pressed, it is pushed back, away from the viewer.
     const back = /translate3d\(0px, 0px, (-[\d.]+)px\)/.exec(held);
@@ -696,7 +703,8 @@ describe("dragging inside a tilting object", () => {
     expect(object.style.transform).toBe(held);
     at("pointerup", 200, 140, 0);
     at("pointermove", 200, 140, 0);
-    await during(700);
+    await during(150);
+    expect(await steady(pose)).toBe(true);
     expect(object.style.transform).not.toBe(held);
     expect(object.style.transform).not.toContain("translate3d");
   });
@@ -945,8 +953,9 @@ describe("a press that ends where the object cannot hear it", () => {
     at("pointerdown", 40, 40, 1);
     // The drag leaves the object with the button still down.
     view.element.dispatchEvent(new PointerEvent("pointerleave", { buttons: 1 }));
-    await during(500);
+    // The press eases it back toward the floor: the pose is read once it has settled.
     const object = view.query(".object");
+    expect(await steady(() => object.style.transform)).toBe(true);
     const held = object.style.transform;
     expect(held).toContain("translate3d");
     const held3d = [...taWorkshop().objects].find((one) => one.elements.host === view.element);
@@ -955,7 +964,8 @@ describe("a press that ends where the object cannot hear it", () => {
     const recovered = async () => {
       expect(held3d?.pressed).toBe(false);
       at("pointermove", 200, 140, 0);
-      await during(700);
+      await during(150);
+      expect(await steady(() => object.style.transform)).toBe(true);
       expect(object.style.transform).not.toBe(held);
       expect(object.style.transform).toContain("rotate");
       expect(object.style.transform).not.toContain("translate3d");

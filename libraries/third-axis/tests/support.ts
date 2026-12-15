@@ -15,6 +15,25 @@ export const during = async (milliseconds: number): Promise<void> => {
   while (performance.now() < until) await settle(1);
 };
 
+/**
+ * Lets the workshop draw until what `read` returns has held for a number of frames in a row, so a
+ * test measures a settled drawing however long a busy machine takes to reach it.
+ *
+ * @returns Whether it settled within the time limit.
+ */
+export const steady = async (read: () => string, frames = 10, limit = 8000): Promise<boolean> => {
+  const until = performance.now() + limit;
+  let held = 0;
+  let last = read();
+  while (held < frames && performance.now() < until) {
+    await settle(1);
+    const now = read();
+    held = now === last ? held + 1 : 0;
+    last = now;
+  }
+  return held >= frames;
+};
+
 /** A plain block of a known size and look. */
 export const block = (style: string, inner = ""): HTMLDivElement => {
   const div = document.createElement("div");
