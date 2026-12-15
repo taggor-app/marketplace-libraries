@@ -1,0 +1,88 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-config/v1.json",
+  "group": "combo breaker arcade",
+  "components": [
+    {
+      "name": "cb-badge",
+      "path": "components/badge"
+    },
+    {
+      "name": "cb-button",
+      "path": "components/button"
+    },
+    {
+      "name": "cb-check-box",
+      "path": "components/check-box"
+    },
+    {
+      "name": "cb-chip",
+      "path": "components/chip"
+    },
+    {
+      "name": "cb-divider",
+      "path": "components/divider"
+    },
+    {
+      "name": "cb-hover-tip",
+      "path": "components/hover-tip"
+    },
+    {
+      "name": "cb-icon-button",
+      "path": "components/icon-button"
+    },
+    {
+      "name": "cb-number-stepper",
+      "path": "components/number-stepper"
+    },
+    {
+      "name": "cb-progress-bar",
+      "path": "components/progress-bar"
+    },
+    {
+      "name": "cb-radio-group",
+      "path": "components/radio-group"
+    },
+    {
+      "name": "cb-range-slider",
+      "path": "components/range-slider"
+    },
+    {
+      "name": "cb-segmented-control",
+      "path": "components/segmented-control"
+    },
+    {
+      "name": "cb-select-menu",
+      "path": "components/select-menu"
+    },
+    {
+      "name": "cb-skeleton",
+      "path": "components/skeleton"
+    },
+    {
+      "name": "cb-spinner",
+      "path": "components/spinner"
+    },
+    {
+      "name": "cb-text-field",
+      "path": "components/text-field"
+    },
+    {
+      "name": "cb-text-link",
+      "path": "components/text-link"
+    },
+    {
+      "name": "cb-toggle-switch",
+      "path": "components/toggle-switch"
+    },
+    {
+      "name": "cb-user-avatar",
+      "path": "components/user-avatar"
+    }
+  ],
+  "shared": [
+    {
+      "name": "combo-breaker-arcade",
+      "path": "shared"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "text": "A short note about what is next to it."
+  }
+}

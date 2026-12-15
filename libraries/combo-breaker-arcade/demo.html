@@ -1,0 +1,3978 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Combo Breaker Arcade · live demo</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --cb-accent: #5b45ff;
+        --cb-on-accent: #ffffff;
+        --cb-radius: 16px;
+        --a: var(--cb-accent);
+        --on-a: var(--cb-on-accent);
+        --r: var(--cb-radius);
+        --ink: light-dark(#1d1641, #f3f0ff);
+        --ink2: color-mix(in oklab, var(--ink) 66%, transparent);
+        --edge: light-dark(#1d1641, #4a3ca8);
+        --paper: light-dark(#efecff, #120e2b);
+        --card: light-dark(#ffffff, #1d1843);
+        --well: light-dark(#e3defd, #0d0a24);
+        --lime: #b8f53a;
+        --tang: #ff9a3c;
+        --gum: #ff5fa2;
+        --aqua: #3fe3d4;
+        --bw: 2.5px;
+        --bar-h: 68px;
+        --round:
+          ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", "Varela Round",
+          system-ui, sans-serif;
+        --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+        --spring: cubic-bezier(0.3, 1.7, 0.5, 1);
+      }
+      @supports (color: oklch(from red l c h)) {
+        :root {
+          --lime: oklch(from var(--a) 0.9 0.21 calc(h + 215));
+          --tang: oklch(from var(--a) 0.79 0.17 calc(h + 125));
+          --gum: oklch(from var(--a) 0.7 0.22 calc(h + 70));
+          --aqua: oklch(from var(--a) 0.85 0.14 calc(h - 85));
+        }
+      }
+      html[data-theme="light"] {
+        color-scheme: light;
+      }
+      html[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-padding-top: calc(var(--bar-h) + 20px);
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        font:
+          600 16px/1.5 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+        background-color: var(--paper);
+        background-image:
+          linear-gradient(
+            45deg,
+            color-mix(in oklab, var(--a) 6%, transparent) 25%,
+            transparent 25% 75%,
+            color-mix(in oklab, var(--a) 6%, transparent) 75%
+          ),
+          linear-gradient(
+            45deg,
+            color-mix(in oklab, var(--a) 6%, transparent) 25%,
+            transparent 25% 75%,
+            color-mix(in oklab, var(--a) 6%, transparent) 75%
+          );
+        background-size: 48px 48px;
+        background-position:
+          0 0,
+          24px 24px;
+        -webkit-font-smoothing: antialiased;
+      }
+      code,
+      pre {
+        font-family: var(--mono);
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        -webkit-tap-highlight-color: transparent;
+      }
+      a {
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 3px solid light-dark(var(--a), var(--lime));
+        outline-offset: 4px;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      /* ---------- Fixed header ---------- */
+      .bar {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 10;
+        height: var(--bar-h);
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        padding: 0 clamp(16px, 4vw, 48px);
+        background: var(--card);
+        border-bottom: var(--bw) solid var(--edge);
+        box-shadow: 0 4px 0 var(--edge);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        font: 900 20px/1 var(--round);
+        letter-spacing: -0.01em;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .bar-tools {
+        margin-inline-start: auto;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+      .tool {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .tool .lbl {
+        font: 900 12px/1 var(--round);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 3px;
+        border: var(--bw) solid var(--edge);
+        border-radius: 12px;
+        background: var(--well);
+      }
+      .seg button {
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        padding: 4px 10px;
+        font: 900 13px/1.2 var(--round);
+        cursor: pointer;
+        color: var(--ink2);
+      }
+      .seg button:hover {
+        color: var(--ink);
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--a);
+        color: var(--on-a);
+        box-shadow: inset 0 -3px 0 color-mix(in oklab, var(--a) 60%, #0a0620);
+      }
+      .swatches {
+        display: inline-flex;
+        gap: 7px;
+      }
+      .swatch {
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border: var(--bw) solid var(--edge);
+        border-radius: 9px;
+        background: var(--c);
+        box-shadow: 0 3px 0 var(--edge);
+        cursor: pointer;
+        transition: transform 0.25s var(--spring);
+      }
+      .swatch:hover {
+        transform: translateY(-2px);
+      }
+      .swatch[aria-pressed="true"] {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 var(--edge);
+        outline: 3px solid var(--ink);
+        outline-offset: 3px;
+      }
+      .radius {
+        width: 96px;
+        height: 30px;
+        margin: 0;
+        background: none;
+        cursor: pointer;
+        appearance: none;
+      }
+      .radius::-webkit-slider-runnable-track {
+        box-sizing: border-box;
+        height: 14px;
+        border: var(--bw) solid var(--edge);
+        border-radius: 999px;
+        background: linear-gradient(
+          90deg,
+          var(--a) var(--fill-to, 50%),
+          var(--well) var(--fill-to, 50%)
+        );
+      }
+      .radius::-moz-range-track {
+        box-sizing: border-box;
+        height: 14px;
+        border: var(--bw) solid var(--edge);
+        border-radius: 999px;
+        background: var(--well);
+      }
+      .radius::-moz-range-progress {
+        box-sizing: border-box;
+        height: 14px;
+        border: var(--bw) solid var(--edge);
+        border-radius: 999px;
+        background: var(--a);
+      }
+      .radius::-webkit-slider-thumb {
+        box-sizing: border-box;
+        width: 22px;
+        height: 22px;
+        margin-top: -6.5px;
+        border: var(--bw) solid var(--edge);
+        border-radius: 7px;
+        background: var(--card);
+        box-shadow: 0 3px 0 var(--edge);
+        appearance: none;
+        transition:
+          transform 0.12s,
+          box-shadow 0.12s;
+      }
+      .radius::-moz-range-thumb {
+        box-sizing: border-box;
+        width: 22px;
+        height: 22px;
+        border: var(--bw) solid var(--edge);
+        border-radius: 7px;
+        background: var(--card);
+        box-shadow: 0 3px 0 var(--edge);
+        transition:
+          transform 0.12s,
+          box-shadow 0.12s;
+      }
+      .radius:hover::-webkit-slider-thumb {
+        background: var(--lime);
+      }
+      .radius:hover::-moz-range-thumb {
+        background: var(--lime);
+      }
+      .radius:active::-webkit-slider-thumb {
+        transform: translateY(3px);
+        box-shadow: 0 0 0 var(--edge);
+      }
+      .radius:active::-moz-range-thumb {
+        transform: translateY(3px);
+        box-shadow: 0 0 0 var(--edge);
+      }
+      .radius-out {
+        min-width: 6ch;
+        padding: 3px 8px;
+        border: var(--bw) solid var(--edge);
+        border-radius: 10px;
+        background: var(--well);
+        font: 800 12px/1.2 var(--mono);
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+      }
+
+      /* ---------- Intro ---------- */
+      .top {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: calc(var(--bar-h) + 44px) clamp(16px, 4vw, 48px) 0;
+      }
+      .kicker {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0 0 18px;
+        padding: 0;
+        list-style: none;
+        font: 800 13px/1.3 var(--round);
+      }
+      .kicker li {
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: var(--card);
+        border: var(--bw) solid var(--edge);
+        box-shadow: 0 3px 0 var(--edge);
+      }
+      .kicker li:nth-child(2) {
+        background: var(--lime);
+        color: #1d1641;
+      }
+      .kicker li:nth-child(3) {
+        background: var(--gum);
+        color: #1d1641;
+      }
+      .kicker li:nth-child(4) {
+        background: var(--aqua);
+        color: #1d1641;
+      }
+      .title {
+        margin: 0 0 18px;
+        font: 900 clamp(46px, 8.5vw, 104px) / 0.95 var(--round);
+        letter-spacing: -0.03em;
+        color: var(--a);
+        -webkit-text-stroke: 3px var(--edge);
+        paint-order: stroke fill;
+        text-shadow: 0 6px 0 var(--edge);
+      }
+      .lede {
+        max-width: 780px;
+        margin: 0 0 28px;
+        font-size: 18px;
+        color: var(--ink2);
+      }
+      .card {
+        background: var(--card);
+        border: var(--bw) solid var(--edge);
+        border-radius: var(--r);
+        box-shadow: 0 7px 0 var(--edge);
+      }
+      .intro {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+        gap: 28px;
+        padding: 24px;
+      }
+      .spec {
+        margin: 0;
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+      .spec dt {
+        font-size: 12px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--ink2);
+      }
+      .spec dd {
+        margin: 0;
+        font: 800 16px/1.35 var(--round);
+      }
+      .vars {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      .vars caption {
+        text-align: start;
+        padding-bottom: 10px;
+        font: 900 12px/1.3 var(--round);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--ink2);
+      }
+      .vars th {
+        text-align: start;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--ink2);
+        padding: 6px 14px 6px 0;
+        border-bottom: var(--bw) solid var(--edge);
+      }
+      .vars td {
+        padding: 10px 14px 10px 0;
+        border-bottom: 2px dashed color-mix(in oklab, var(--ink) 22%, transparent);
+        vertical-align: top;
+      }
+      .vars tr:last-child td {
+        border-bottom: 0;
+      }
+      .vars td:first-child {
+        font-weight: 800;
+        white-space: nowrap;
+      }
+      .vars td:nth-child(2) code {
+        display: inline-block;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: var(--well);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .index {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 8px;
+        margin: 32px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .index a {
+        display: inline-block;
+        padding: 5px 12px;
+        border: var(--bw) solid var(--edge);
+        border-radius: 999px;
+        background: var(--card);
+        box-shadow: 0 3px 0 var(--edge);
+        font: 800 13px/1.3 var(--round);
+        text-decoration: none;
+        transition: transform 0.25s var(--spring);
+      }
+      .index a:hover {
+        transform: translateY(-2px);
+        background: var(--a);
+        color: var(--on-a);
+      }
+
+      /* ---------- Component sections ---------- */
+      .pieces {
+        max-width: 1240px;
+        margin: 48px auto 0;
+        padding: 0 clamp(16px, 4vw, 48px) 96px;
+        display: grid;
+        gap: 32px;
+      }
+      .piece {
+        padding: 24px clamp(16px, 3vw, 28px) 26px;
+      }
+      .piece-h {
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        align-items: center;
+      }
+      .piece-h .no {
+        display: inline-grid;
+        place-items: center;
+        min-width: 38px;
+        height: 30px;
+        padding: 0 8px;
+        border: var(--bw) solid var(--edge);
+        border-radius: 10px;
+        background: var(--a);
+        color: var(--on-a);
+        font: 900 14px/1 var(--round);
+        box-shadow: 0 3px 0 var(--edge);
+      }
+      .piece-h .nm {
+        font: 900 24px/1.2 var(--round);
+        letter-spacing: -0.01em;
+      }
+      .piece-h code {
+        margin-inline-start: auto;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--well);
+        font-size: 12.5px;
+        font-weight: 800;
+      }
+      .about {
+        margin: 10px 0 22px;
+        max-width: 80ch;
+        font-size: 15px;
+        color: var(--ink2);
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+      }
+      .stage {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+        align-items: flex-end;
+        min-width: 0;
+      }
+      .stage.col {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+      }
+      .stage.top {
+        align-items: flex-start;
+      }
+      .code {
+        position: relative;
+        margin: 0;
+        min-width: 0;
+        border: var(--bw) solid var(--edge);
+        border-radius: calc(var(--r) * 0.8);
+        background: var(--well);
+        box-shadow: inset 0 4px 0 color-mix(in oklab, var(--edge) 12%, transparent);
+      }
+      .code-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 10px 0 12px;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+      }
+      .tabs [role="tab"] {
+        border: var(--bw) solid var(--edge);
+        border-radius: 999px;
+        background: var(--card);
+        padding: 3px 12px;
+        font: 900 12px/1.3 var(--round);
+        color: var(--ink2);
+        box-shadow: 0 3px 0 var(--edge);
+        cursor: pointer;
+        transition:
+          transform 0.12s,
+          box-shadow 0.12s;
+      }
+      .tabs [role="tab"]:hover {
+        color: var(--ink);
+      }
+      .tabs [role="tab"][aria-selected="true"] {
+        background: var(--a);
+        color: var(--on-a);
+        transform: translateY(3px);
+        box-shadow: 0 0 0 var(--edge);
+      }
+      .code[data-tab="Docs"] .copy {
+        visibility: hidden;
+      }
+      .code pre {
+        margin: 0;
+        padding: 14px 20px 18px;
+        overflow: auto;
+        max-height: 420px;
+        font-size: 12.5px;
+        font-weight: 500;
+        line-height: 1.65;
+        tab-size: 2;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .code .t {
+        font-weight: 800;
+        color: light-dark(#4a2fe0, #b3a6ff);
+      }
+      .code .a {
+        color: light-dark(#b0256a, #ff8fc0);
+      }
+      .code .v {
+        color: light-dark(#0b6b45, #9df0b8);
+      }
+      .code .p {
+        color: var(--ink2);
+      }
+      .copy {
+        margin-inline-start: auto;
+        border: var(--bw) solid var(--edge);
+        border-radius: 999px;
+        background: var(--card);
+        padding: 3px 12px;
+        font: 900 12px/1.3 var(--round);
+        box-shadow: 0 3px 0 var(--edge);
+        cursor: pointer;
+        transition:
+          transform 0.12s,
+          box-shadow 0.12s;
+      }
+      .copy:hover {
+        background: var(--a);
+        color: var(--on-a);
+      }
+      .copy:active {
+        transform: translateY(3px);
+        box-shadow: 0 0 0 var(--edge);
+      }
+      .copy[data-done] {
+        background: var(--lime);
+        color: #1d1641;
+      }
+      .docs {
+        padding: 10px 20px 20px;
+        font-size: 13.5px;
+        line-height: 1.55;
+      }
+      .doc-group + .doc-group {
+        margin-top: 22px;
+      }
+      .docs h4 {
+        display: inline-block;
+        margin: 6px 0 8px;
+        padding: 3px 10px;
+        border: var(--bw) solid var(--edge);
+        border-radius: 999px;
+        background: var(--card);
+        box-shadow: 0 3px 0 var(--edge);
+        font: 900 11.5px/1.3 var(--round);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .doc-row {
+        padding: 10px 0;
+        border-top: 2px dashed color-mix(in oklab, var(--ink) 22%, transparent);
+      }
+      .doc-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 10px;
+      }
+      .doc-name {
+        font: 800 13px/1.4 var(--mono);
+        color: light-dark(#4a2fe0, #b3a6ff);
+      }
+      .doc-type,
+      .doc-default {
+        font: 600 12px/1.4 var(--mono);
+        color: light-dark(#b0256a, #ff8fc0);
+      }
+      .doc-default {
+        color: var(--ink2);
+      }
+      .docs p {
+        margin: 4px 0 0;
+        color: var(--ink2);
+      }
+      .docs p code,
+      .docs dd {
+        font: 600 12px/1.5 var(--mono);
+        color: light-dark(#0b6b45, #9df0b8);
+      }
+      .doc-values {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 8px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .doc-values li {
+        padding: 1px 9px;
+        border: 2px solid var(--edge);
+        border-radius: 999px;
+        background: var(--card);
+        font: 700 12px/1.5 var(--mono);
+      }
+      .doc-values li.is-default {
+        background: var(--a);
+        color: var(--on-a);
+        box-shadow: 0 2px 0 var(--edge);
+      }
+      .doc-values li.is-default::after {
+        content: " · default";
+        font-family: var(--round);
+        font-weight: 800;
+      }
+      .doc-keys {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 4px 14px;
+        margin: 8px 0 0;
+      }
+      .doc-keys div {
+        display: contents;
+      }
+      .doc-keys dt {
+        font: 700 12px/1.5 var(--mono);
+        color: light-dark(#b0256a, #ff8fc0);
+      }
+      .doc-keys dd {
+        margin: 0;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+      @media (max-width: 1140px) {
+        .bar,
+        .bar-tools {
+          gap: 14px;
+        }
+        .tool .lbl {
+          display: none;
+        }
+      }
+      @media (max-width: 900px) {
+        .intro,
+        .pair {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 860px) {
+        :root {
+          --bar-h: 104px;
+        }
+        .bar {
+          flex-wrap: wrap;
+          align-content: center;
+          row-gap: 10px;
+        }
+        .bar-tools {
+          margin-inline-start: 0;
+          width: 100%;
+          justify-content: space-between;
+        }
+      }
+      @media (max-width: 600px) {
+        .radius {
+          width: 72px;
+        }
+        .swatches {
+          gap: 5px;
+        }
+        .swatch {
+          width: 24px;
+          height: 24px;
+        }
+        .intro {
+          padding: 18px;
+        }
+        .vars thead {
+          display: none;
+        }
+        .vars tr {
+          display: grid;
+          grid-template-columns: auto 1fr;
+          gap: 4px 10px;
+          padding: 10px 0;
+          border-bottom: 2px dashed color-mix(in oklab, var(--ink) 22%, transparent);
+        }
+        .vars tr:last-child {
+          border-bottom: 0;
+        }
+        .vars td {
+          padding: 0;
+          border: 0;
+        }
+        .vars td:last-child {
+          grid-column: 1 / -1;
+        }
+      }
+      @media (max-width: 580px) {
+        :root {
+          --bar-h: 150px;
+        }
+        .bar-tools {
+          flex-wrap: wrap;
+          row-gap: 12px;
+        }
+        .tool-radius {
+          flex: 1 1 100%;
+        }
+        .radius {
+          flex: 1;
+          width: auto;
+        }
+      }
+      @media (max-width: 420px) {
+        .bar-tools {
+          column-gap: 10px;
+        }
+        .swatches {
+          gap: 4px;
+        }
+        .swatch {
+          width: 22px;
+          height: 22px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="bar">
+      <a class="brand" href="#top">Combo Breaker Arcade</a>
+      <div class="bar-tools">
+        <div class="tool">
+          <span class="lbl" id="theme-l">Theme</span>
+          <div class="seg" role="group" aria-labelledby="theme-l" data-theme-switch>
+            <button type="button" data-value="auto" aria-pressed="true">Auto</button>
+            <button type="button" data-value="light" aria-pressed="false">Light</button>
+            <button type="button" data-value="dark" aria-pressed="false">Dark</button>
+          </div>
+        </div>
+        <div class="tool">
+          <span class="lbl" id="accent-l">Accent</span>
+          <div class="swatches" role="group" aria-labelledby="accent-l" data-swatches>
+            <button
+              type="button"
+              class="swatch"
+              aria-pressed="true"
+              aria-label="Grape (default)"
+              style="--c: #5b45ff"
+              data-accent=""
+              data-on=""
+            ></button>
+            <button
+              type="button"
+              class="swatch"
+              aria-pressed="false"
+              aria-label="Bubblegum"
+              style="--c: #ff4f9a"
+              data-accent="#ff4f9a"
+              data-on="#1d1641"
+            ></button>
+            <button
+              type="button"
+              class="swatch"
+              aria-pressed="false"
+              aria-label="Tangerine"
+              style="--c: #ff8a1f"
+              data-accent="#ff8a1f"
+              data-on="#1d1641"
+            ></button>
+            <button
+              type="button"
+              class="swatch"
+              aria-pressed="false"
+              aria-label="Lime"
+              style="--c: #a6e82a"
+              data-accent="#a6e82a"
+              data-on="#1d1641"
+            ></button>
+            <button
+              type="button"
+              class="swatch"
+              aria-pressed="false"
+              aria-label="Aqua"
+              style="--c: #22d3c5"
+              data-accent="#22d3c5"
+              data-on="#1d1641"
+            ></button>
+            <button
+              type="button"
+              class="swatch"
+              aria-pressed="false"
+              aria-label="Cobalt"
+              style="--c: #1f5eff"
+              data-accent="#1f5eff"
+              data-on="#ffffff"
+            ></button>
+          </div>
+        </div>
+        <div class="tool tool-radius">
+          <label class="lbl" for="radius">Radius</label>
+          <input class="radius" id="radius" type="range" min="0" max="32" value="16" data-radius />
+          <output class="radius-out" for="radius" data-radius-out>16px</output>
+        </div>
+      </div>
+    </header>
+
+    <div class="top" id="top">
+      <ul class="kicker">
+        <li>UI library</li>
+        <li>Neo-brutalism</li>
+        <li>Vibrant</li>
+        <li>Playful &amp; Gamified</li>
+      </ul>
+      <h1 class="title">Combo Breaker Arcade</h1>
+      <p class="lede">
+        Nineteen components that work like the keys of an arcade cabinet. Chunky rounded caps with a
+        thick outline sit on a hard, flat edge, and a press pushes them down onto it. A finished job
+        pays out coins, a ticked box earns a few stars, and the switch has eyes.
+      </p>
+      <div class="intro card">
+        <dl class="spec">
+          <div>
+            <dt>Prefix</dt>
+            <dd>cb-</dd>
+          </div>
+          <div>
+            <dt>Components</dt>
+            <dd>19</dd>
+          </div>
+          <div>
+            <dt>Styles</dt>
+            <dd>Neo-brutalism · Vibrant · Playful &amp; Gamified</dd>
+          </div>
+          <div>
+            <dt>Themes</dt>
+            <dd>auto · light · dark</dd>
+          </div>
+          <div>
+            <dt>Languages</dt>
+            <dd>en · pt-BR</dd>
+          </div>
+          <div>
+            <dt>Direction</dt>
+            <dd>ltr · rtl</dd>
+          </div>
+        </dl>
+        <table class="vars">
+          <caption>
+            Public CSS variables (set on the tag or anything around it)
+          </caption>
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>Default</th>
+              <th>What it changes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>--cb-accent</code></td>
+              <td><code>#5b45ff</code></td>
+              <td>The key color, fills and focus. The play colors are rotated from it.</td>
+            </tr>
+            <tr>
+              <td><code>--cb-on-accent</code></td>
+              <td><code>#ffffff</code></td>
+              <td>Text and icons on top of the accent.</td>
+            </tr>
+            <tr>
+              <td><code>--cb-radius</code></td>
+              <td><code>16px</code></td>
+              <td>
+                Corner radius of the keys and the large surfaces; smaller ones scale from it. Pills
+                and round controls follow it too: 0 makes everything square.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="index" data-index></ul>
+    </div>
+
+    <main class="pieces">
+      <section class="piece card" id="button" data-tag="cb-button">
+        <h2 class="piece-h"><span class="nm">Button</span></h2>
+        <p class="about">
+          A call-to-action button shaped like an arcade key: it presses down onto its edge, an arrow
+          hops ahead on hover, and work in progress folds into hopping dots, then a check and a few
+          coins.
+        </p>
+        <script type="text/html">
+          <cb-button label="Start playing" icon="arrow-right"></cb-button>
+          <cb-button label="View leaderboard" variant="outline"></cb-button>
+          <cb-button label="Save progress" variant="soft" state="busy"></cb-button>
+          <cb-button label="Saved" state="done"></cb-button>
+          <cb-button label="Locked" disabled></cb-button>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="label">
+              <div class="doc-head">
+                <code class="doc-name">label</code
+                ><span class="doc-type">string · up to 60 chars</span>
+              </div>
+              <p>The button's text.</p>
+            </div>
+            <div class="doc-row" data-prop="variant">
+              <div class="doc-head">
+                <code class="doc-name">variant</code><span class="doc-type">enum</span>
+              </div>
+              <p>Solid accent, soft (a lime key) or outline.</p>
+              <ul class="doc-values">
+                <li class="is-default">solid</li>
+                <li>soft</li>
+                <li>outline</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="size">
+              <div class="doc-head">
+                <code class="doc-name">size</code><span class="doc-type">enum</span>
+              </div>
+              <p>xs, sm, md, lg or xl: 28, 36, 46, 56 or 66 px tall.</p>
+              <ul class="doc-values">
+                <li>xs</li>
+                <li>sm</li>
+                <li class="is-default">md</li>
+                <li>lg</li>
+                <li>xl</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="icon">
+              <div class="doc-head">
+                <code class="doc-name">icon</code><span class="doc-type">enum</span>
+              </div>
+              <p>The icon next to the text, if any.</p>
+              <ul class="doc-values">
+                <li>arrow-right</li>
+                <li>arrow-left</li>
+                <li>chevron-right</li>
+                <li>chevron-left</li>
+                <li>chevron-down</li>
+                <li>plus</li>
+                <li>minus</li>
+                <li>close</li>
+                <li>check</li>
+                <li>refresh</li>
+                <li>spark</li>
+                <li>bag</li>
+                <li>search</li>
+                <li>clock</li>
+                <li>play</li>
+                <li>pause</li>
+                <li>more</li>
+                <li>info</li>
+                <li>alert</li>
+                <li>menu</li>
+                <li>upload</li>
+                <li>calendar</li>
+                <li class="is-default">none</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="icon-side">
+              <div class="doc-head">
+                <code class="doc-name">icon-side</code><span class="doc-type">enum</span>
+              </div>
+              <p>Whether the icon sits after the text (end) or before it (start).</p>
+              <ul class="doc-values">
+                <li class="is-default">end</li>
+                <li>start</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="link">
+              <div class="doc-head">
+                <code class="doc-name">link</code><span class="doc-type">url</span>
+              </div>
+              <p>Makes the button a link to this address (state is ignored).</p>
+            </div>
+            <div class="doc-row" data-prop="state">
+              <div class="doc-head">
+                <code class="doc-name">state</code><span class="doc-type">enum</span>
+              </div>
+              <p>What the button shows: idle, busy (a spinner) or done (a check).</p>
+              <ul class="doc-values">
+                <li class="is-default">idle</li>
+                <li>busy</li>
+                <li>done</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="submit">
+              <div class="doc-head">
+                <code class="doc-name">submit</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>A press submits the form the button is in.</p>
+            </div>
+            <div class="doc-row" data-prop="disabled">
+              <div class="doc-head">
+                <code class="doc-name">disabled</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>The button cannot be pressed.</p>
+            </div>
+            <div class="doc-row" data-prop="texts">
+              <div class="doc-head">
+                <code class="doc-name">texts</code><span class="doc-type">object · JSON</span>
+              </div>
+              <p>
+                Replaces the component's own texts, one text per key; the built-in ones follow the
+                page's language (en, pt-BR).
+              </p>
+              <dl class="doc-keys">
+                <div data-text="working">
+                  <dt>working</dt>
+                  <dd>Working…</dd>
+                </div>
+                <div data-text="done">
+                  <dt>done</dt>
+                  <dd>Done</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Events</h4>
+            <div class="doc-row" data-event="press">
+              <div class="doc-head"><code class="doc-name">cb-button:press</code></div>
+              <p>The visitor pressed the button. No detail.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="button">
+              <div class="doc-head"><code class="doc-name">::part(button)</code></div>
+              <p>The button.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+
+      <section class="piece card" id="icon-button" data-tag="cb-icon-button">
+        <h2 class="piece-h"><span class="nm">Icon button</span></h2>
+        <p class="about">
+          A round arcade key with one icon: ghost, outline or raised, pressed down onto its edge,
+          with a named action.
+        </p>
+        <script type="text/html">
+          <cb-icon-button icon="plus" label="Add a friend" variant="raised"></cb-icon-button>
+          <cb-icon-button icon="search" label="Search" variant="outline"></cb-icon-button>
+          <cb-icon-button icon="more" label="More options"></cb-icon-button>
+          <cb-icon-button icon="close" label="Close" variant="outline" size="sm"></cb-icon-button>
+          <cb-icon-button icon="refresh" label="Refresh" disabled></cb-icon-button>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="icon">
+              <div class="doc-head">
+                <code class="doc-name">icon</code><span class="doc-type">enum</span>
+              </div>
+              <p>The icon.</p>
+              <ul class="doc-values">
+                <li>arrow-right</li>
+                <li>arrow-left</li>
+                <li>chevron-right</li>
+                <li>chevron-left</li>
+                <li>chevron-down</li>
+                <li class="is-default">plus</li>
+                <li>minus</li>
+                <li>close</li>
+                <li>check</li>
+                <li>refresh</li>
+                <li>spark</li>
+                <li>bag</li>
+                <li>search</li>
+                <li>clock</li>
+                <li>play</li>
+                <li>pause</li>
+                <li>more</li>
+                <li>info</li>
+                <li>alert</li>
+                <li>menu</li>
+                <li>upload</li>
+                <li>calendar</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="label">
+              <div class="doc-head">
+                <code class="doc-name">label</code
+                ><span class="doc-type">string · up to 80 chars</span>
+              </div>
+              <p>What the button does, read by screen readers and shown as a tooltip.</p>
+            </div>
+            <div class="doc-row" data-prop="variant">
+              <div class="doc-head">
+                <code class="doc-name">variant</code><span class="doc-type">enum</span>
+              </div>
+              <p>Ghost (no surface), outline or raised.</p>
+              <ul class="doc-values">
+                <li class="is-default">ghost</li>
+                <li>outline</li>
+                <li>raised</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="size">
+              <div class="doc-head">
+                <code class="doc-name">size</code><span class="doc-type">enum</span>
+              </div>
+              <p>xs, sm, md, lg or xl: 28, 36, 46, 56 or 66 px square.</p>
+              <ul class="doc-values">
+                <li>xs</li>
+                <li>sm</li>
+                <li class="is-default">md</li>
+                <li>lg</li>
+                <li>xl</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="link">
+              <div class="doc-head">
+                <code class="doc-name">link</code><span class="doc-type">url</span>
+              </div>
+              <p>Makes the button a link to this address.</p>
+            </div>
+            <div class="doc-row" data-prop="disabled">
+              <div class="doc-head">
+                <code class="doc-name">disabled</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>The button cannot be pressed; it stays focusable and is announced as disabled.</p>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Events</h4>
+            <div class="doc-row" data-event="press">
+              <div class="doc-head"><code class="doc-name">cb-icon-button:press</code></div>
+              <p>The visitor pressed the button. No detail.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="button">
+              <div class="doc-head"><code class="doc-name">::part(button)</code></div>
+              <p>The button.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+
+      <section class="piece card" id="text-field" data-tag="cb-text-field">
+        <h2 class="piece-h"><span class="nm">Text field</span></h2>
+        <p class="about">
+          A form field with a bold label over an inset slot: the outline lights up on focus, a lime
+          check pops in when the value is right, a wrong value shakes, and a counter rolls.
+        </p>
+        <script type="text/html" data-stage="col">
+          <cb-text-field label="Player name" autocomplete="nickname"></cb-text-field>
+          <cb-text-field
+            label="E-mail"
+            kind="email"
+            value="ada@lovelace.dev"
+            required
+          ></cb-text-field>
+          <cb-text-field
+            label="Team name"
+            error="Choose a name with at least three letters."
+          ></cb-text-field>
+          <cb-text-field label="Bio" rows="3" max-length="160" counter></cb-text-field>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="label">
+              <div class="doc-head">
+                <code class="doc-name">label</code
+                ><span class="doc-type">string · up to 80 chars</span>
+              </div>
+              <p>The field's label.</p>
+            </div>
+            <div class="doc-row" data-prop="kind">
+              <div class="doc-head">
+                <code class="doc-name">kind</code><span class="doc-type">enum</span>
+              </div>
+              <p>
+                What the field takes: free text, an email address, a phone number, a web address, a
+                number or a password. All but text and password are checked.
+              </p>
+              <ul class="doc-values">
+                <li class="is-default">text</li>
+                <li>email</li>
+                <li>tel</li>
+                <li>url</li>
+                <li>number</li>
+                <li>password</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="value">
+              <div class="doc-head">
+                <code class="doc-name">value</code
+                ><span class="doc-type">string · up to 2,000 chars</span>
+              </div>
+              <p>The text the field starts with.</p>
+            </div>
+            <div class="doc-row" data-prop="rows">
+              <div class="doc-head">
+                <code class="doc-name">rows</code><span class="doc-type">whole number · 1–12</span
+                ><span class="doc-default">default 1</span>
+              </div>
+              <p>Lines of text the field shows; more than one makes it a text area.</p>
+            </div>
+            <div class="doc-row" data-prop="required">
+              <div class="doc-head">
+                <code class="doc-name">required</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>An empty field is an error.</p>
+            </div>
+            <div class="doc-row" data-prop="max-length">
+              <div class="doc-head">
+                <code class="doc-name">max-length</code
+                ><span class="doc-type">whole number · 1–2,000</span>
+              </div>
+              <p>The most characters the field takes.</p>
+            </div>
+            <div class="doc-row" data-prop="counter">
+              <div class="doc-head">
+                <code class="doc-name">counter</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>Shows how many characters are typed (out of maxLength, when set).</p>
+            </div>
+            <div class="doc-row" data-prop="autocomplete">
+              <div class="doc-head">
+                <code class="doc-name">autocomplete</code
+                ><span class="doc-type">string · up to 60 chars</span>
+              </div>
+              <p>
+                What the browser may fill the field with, as the autocomplete attribute of an input
+                (name, given-name, organization, new-password, off); by default, what fits the kind.
+              </p>
+            </div>
+            <div class="doc-row" data-prop="hint">
+              <div class="doc-head">
+                <code class="doc-name">hint</code
+                ><span class="doc-type">string · up to 160 chars</span>
+              </div>
+              <p>A line of help under the field.</p>
+            </div>
+            <div class="doc-row" data-prop="error">
+              <div class="doc-head">
+                <code class="doc-name">error</code
+                ><span class="doc-type">string · up to 160 chars</span>
+              </div>
+              <p>
+                An error the page found (a refused code, a server answer); remove it when the input
+                event says the text changed.
+              </p>
+            </div>
+            <div class="doc-row" data-prop="hide-check">
+              <div class="doc-head">
+                <code class="doc-name">hide-check</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>Keeps the field without the check that draws itself when the value is right.</p>
+            </div>
+            <div class="doc-row" data-prop="disabled">
+              <div class="doc-head">
+                <code class="doc-name">disabled</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>
+                Shows the field dimmed and refuses input; a disabled fieldset around it does the
+                same.
+              </p>
+            </div>
+            <div class="doc-row" data-prop="texts">
+              <div class="doc-head">
+                <code class="doc-name">texts</code><span class="doc-type">object · JSON</span>
+              </div>
+              <p>
+                Replaces the component's own texts, one text per key; the built-in ones follow the
+                page's language (en, pt-BR). A text that counts something keeps its
+                <code>{placeholders}</code>.
+              </p>
+              <dl class="doc-keys">
+                <div data-text="errRequired">
+                  <dt>errRequired</dt>
+                  <dd>This field is required.</dd>
+                </div>
+                <div data-text="errEmail">
+                  <dt>errEmail</dt>
+                  <dd>Enter a valid address, like name@example.com.</dd>
+                </div>
+                <div data-text="valid">
+                  <dt>valid</dt>
+                  <dd>Looks good</dd>
+                </div>
+                <div data-text="counter">
+                  <dt>counter</dt>
+                  <dd>{n} of {max} characters</dd>
+                </div>
+                <div data-text="errUrl">
+                  <dt>errUrl</dt>
+                  <dd>Enter a full address, like https://example.com.</dd>
+                </div>
+                <div data-text="errTel">
+                  <dt>errTel</dt>
+                  <dd>Enter a phone number with its area code.</dd>
+                </div>
+                <div data-text="errNumber">
+                  <dt>errNumber</dt>
+                  <dd>Enter a number.</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Events</h4>
+            <div class="doc-row" data-event="change">
+              <div class="doc-head"><code class="doc-name">cb-text-field:change</code></div>
+              <p>
+                The validity of the typed value changed. Carries only the validity, never the value.
+              </p>
+              <dl class="doc-keys">
+                <div data-field="valid">
+                  <dt>valid</dt>
+                  <dd>boolean, required</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="doc-row" data-event="input">
+              <div class="doc-head"><code class="doc-name">cb-text-field:input</code></div>
+              <p>
+                The visitor changed the text. Carries nothing: the text never leaves in an event.
+              </p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="box">
+              <div class="doc-head"><code class="doc-name">::part(box)</code></div>
+              <p>The field's box.</p>
+            </div>
+            <div class="doc-row" data-part="input">
+              <div class="doc-head"><code class="doc-name">::part(input)</code></div>
+              <p>The input.</p>
+            </div>
+            <div class="doc-row" data-part="label">
+              <div class="doc-head"><code class="doc-name">::part(label)</code></div>
+              <p>The label.</p>
+            </div>
+            <div class="doc-row" data-part="message">
+              <div class="doc-head"><code class="doc-name">::part(message)</code></div>
+              <p>The hint or the error under the field.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+
+      <section class="piece card" id="check-box" data-tag="cb-check-box">
+        <h2 class="piece-h"><span class="nm">Check box</span></h2>
+        <p class="about">
+          One box to tick, for a consent or a single option: a small key that presses down, turns
+          lime with a popping check and a few stars, and a required box holds its form back.
+        </p>
+        <script type="text/html" data-stage="col">
+          <cb-check-box label="Keep me signed in" hint="On this device only."></cb-check-box>
+          <cb-check-box label="Send me the weekly challenges" checked></cb-check-box>
+          <cb-check-box label="I accept the terms" required></cb-check-box>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="checked">
+              <div class="doc-head">
+                <code class="doc-name">checked</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>Whether the box starts ticked.</p>
+            </div>
+            <div class="doc-row" data-prop="label">
+              <div class="doc-head">
+                <code class="doc-name">label</code
+                ><span class="doc-type">string · up to 160 chars</span>
+              </div>
+              <p>What the box is about.</p>
+            </div>
+            <div class="doc-row" data-prop="hint">
+              <div class="doc-head">
+                <code class="doc-name">hint</code
+                ><span class="doc-type">string · up to 160 chars</span>
+              </div>
+              <p>A line under the label.</p>
+            </div>
+            <div class="doc-row" data-prop="value">
+              <div class="doc-head">
+                <code class="doc-name">value</code
+                ><span class="doc-type">string · up to 80 chars</span
+                ><span class="doc-default">default on</span>
+              </div>
+              <p>What a ticked box submits with its form.</p>
+            </div>
+            <div class="doc-row" data-prop="required">
+              <div class="doc-head">
+                <code class="doc-name">required</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>The box must be ticked to send its form.</p>
+            </div>
+            <div class="doc-row" data-prop="error">
+              <div class="doc-head">
+                <code class="doc-name">error</code
+                ><span class="doc-type">string · up to 160 chars</span>
+              </div>
+              <p>A problem found by the page (a refusal from the server); shown under the box.</p>
+            </div>
+            <div class="doc-row" data-prop="disabled">
+              <div class="doc-head">
+                <code class="doc-name">disabled</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>
+                Shows the field dimmed and refuses input; a disabled fieldset around it does the
+                same.
+              </p>
+            </div>
+            <div class="doc-row" data-prop="texts">
+              <div class="doc-head">
+                <code class="doc-name">texts</code><span class="doc-type">object · JSON</span>
+              </div>
+              <p>
+                Replaces the component's own texts, one text per key; the built-in ones follow the
+                page's language (en, pt-BR).
+              </p>
+              <dl class="doc-keys">
+                <div data-text="required">
+                  <dt>required</dt>
+                  <dd>Tick this box to continue.</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Events</h4>
+            <div class="doc-row" data-event="change">
+              <div class="doc-head"><code class="doc-name">cb-check-box:change</code></div>
+              <p>The visitor ticked or unticked the box.</p>
+              <dl class="doc-keys">
+                <div data-field="checked">
+                  <dt>checked</dt>
+                  <dd>boolean, required</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Slots</h4>
+            <div class="doc-row" data-slot="label">
+              <div class="doc-head"><code class="doc-name">slot="label"</code></div>
+              <p>Rich content for the label (a sentence with a link), in place of label.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="box">
+              <div class="doc-head"><code class="doc-name">::part(box)</code></div>
+              <p>The box that gets ticked.</p>
+            </div>
+            <div class="doc-row" data-part="label">
+              <div class="doc-head"><code class="doc-name">::part(label)</code></div>
+              <p>The label.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+
+      <section class="piece card" id="toggle-switch" data-tag="cb-toggle-switch">
+        <h2 class="piece-h"><span class="nm">Toggle switch</span></h2>
+        <p class="about">
+          A switch for one setting: a round thumb with eyes looks the way it goes, hops across the
+          track with a spring and smiles when the switch is on, as the accent fills the track.
+        </p>
+        <script type="text/html" data-stage="col">
+          <cb-toggle-switch
+            label="Sound effects"
+            hint="Play a sound when you earn a reward."
+            checked
+          ></cb-toggle-switch>
+          <cb-toggle-switch label="Public profile"></cb-toggle-switch>
+          <cb-toggle-switch label="Compact" size="sm"></cb-toggle-switch>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="checked">
+              <div class="doc-head">
+                <code class="doc-name">checked</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>Whether the switch starts on.</p>
+            </div>
+            <div class="doc-row" data-prop="label">
+              <div class="doc-head">
+                <code class="doc-name">label</code
+                ><span class="doc-type">string · up to 60 chars</span>
+              </div>
+              <p>The setting's name.</p>
+            </div>
+            <div class="doc-row" data-prop="hint">
+              <div class="doc-head">
+                <code class="doc-name">hint</code
+                ><span class="doc-type">string · up to 120 chars</span>
+              </div>
+              <p>A line under the label.</p>
+            </div>
+            <div class="doc-row" data-prop="size">
+              <div class="doc-head">
+                <code class="doc-name">size</code><span class="doc-type">enum</span>
+              </div>
+              <p>xs, sm, md, lg or xl: 28, 36, 46, 56 or 66 px tall (the row).</p>
+              <ul class="doc-values">
+                <li>xs</li>
+                <li>sm</li>
+                <li class="is-default">md</li>
+                <li>lg</li>
+                <li>xl</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="disabled">
+              <div class="doc-head">
+                <code class="doc-name">disabled</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>
+                Shows the field dimmed and refuses input; a disabled fieldset around it does the
+                same.
+              </p>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Events</h4>
+            <div class="doc-row" data-event="change">
+              <div class="doc-head"><code class="doc-name">cb-toggle-switch:change</code></div>
+              <p>The visitor flipped the switch.</p>
+              <dl class="doc-keys">
+                <div data-field="checked">
+                  <dt>checked</dt>
+                  <dd>boolean, required</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="switch">
+              <div class="doc-head"><code class="doc-name">::part(switch)</code></div>
+              <p>The whole row: texts and track.</p>
+            </div>
+            <div class="doc-row" data-part="track">
+              <div class="doc-head"><code class="doc-name">::part(track)</code></div>
+              <p>The track the thumb travels in.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+
+      <section class="piece card" id="radio-group" data-tag="cb-radio-group">
+        <h2 class="piece-h"><span class="nm">Radio group</span></h2>
+        <p class="about">
+          One choice from a short list, as plain radios: small round keys that press down, and the
+          chosen one turns the accent as a white pip pops in.
+        </p>
+        <script type="text/html" data-stage="col">
+          <cb-radio-group
+            label="Billing"
+            selected="yearly"
+            options='[{"id":"monthly","label":"Monthly","hint":"Pay as you go, cancel any time."},{"id":"yearly","label":"Yearly","hint":"Two months free."},{"id":"invoice","label":"Invoice","hint":"For teams of 20 or more."}]'
+          ></cb-radio-group>
+          <cb-radio-group
+            label="Size"
+            layout="row"
+            options='[{"id":"s","label":"S"},{"id":"m","label":"M"},{"id":"l","label":"L"},{"id":"xl","label":"XL"}]'
+          ></cb-radio-group>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="options">
+              <div class="doc-head">
+                <code class="doc-name">options</code
+                ><span class="doc-type">list · JSON · 1–8 items</span>
+              </div>
+              <p>The choices; each has an id (what is submitted), a label and an optional hint.</p>
+              <dl class="doc-keys">
+                <div data-field="id">
+                  <dt>id</dt>
+                  <dd>string · 1–40 chars, required</dd>
+                </div>
+                <div data-field="label">
+                  <dt>label</dt>
+                  <dd>string · 1–60 chars, required</dd>
+                </div>
+                <div data-field="hint">
+                  <dt>hint</dt>
+                  <dd>string · up to 100 chars</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="doc-row" data-prop="selected">
+              <div class="doc-head">
+                <code class="doc-name">selected</code
+                ><span class="doc-type">string · up to 40 chars</span>
+              </div>
+              <p>The id of the option chosen at the start; none by default.</p>
+            </div>
+            <div class="doc-row" data-prop="label">
+              <div class="doc-head">
+                <code class="doc-name">label</code
+                ><span class="doc-type">string · up to 60 chars</span>
+              </div>
+              <p>The group's title.</p>
+            </div>
+            <div class="doc-row" data-prop="hide-label">
+              <div class="doc-head">
+                <code class="doc-name">hide-label</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>
+                Keeps the title for screen readers only, when a heading next to the group says it.
+              </p>
+            </div>
+            <div class="doc-row" data-prop="layout">
+              <div class="doc-head">
+                <code class="doc-name">layout</code><span class="doc-type">enum</span>
+              </div>
+              <p>The radios in a column (stack) or along a line that wraps (row).</p>
+              <ul class="doc-values">
+                <li class="is-default">stack</li>
+                <li>row</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="hint">
+              <div class="doc-head">
+                <code class="doc-name">hint</code
+                ><span class="doc-type">string · up to 160 chars</span>
+              </div>
+              <p>A line of help under the field.</p>
+            </div>
+            <div class="doc-row" data-prop="required">
+              <div class="doc-head">
+                <code class="doc-name">required</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>An option must be chosen to send its form.</p>
+            </div>
+            <div class="doc-row" data-prop="error">
+              <div class="doc-head">
+                <code class="doc-name">error</code
+                ><span class="doc-type">string · up to 160 chars</span>
+              </div>
+              <p>A problem found by the page (a refusal from the server); shown under the field.</p>
+            </div>
+            <div class="doc-row" data-prop="disabled">
+              <div class="doc-head">
+                <code class="doc-name">disabled</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>
+                Shows the field dimmed and refuses input; a disabled fieldset around it does the
+                same.
+              </p>
+            </div>
+            <div class="doc-row" data-prop="texts">
+              <div class="doc-head">
+                <code class="doc-name">texts</code><span class="doc-type">object · JSON</span>
+              </div>
+              <p>
+                Replaces the component's own texts, one text per key; the built-in ones follow the
+                page's language (en, pt-BR).
+              </p>
+              <dl class="doc-keys">
+                <div data-text="required">
+                  <dt>required</dt>
+                  <dd>Choose an option.</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Events</h4>
+            <div class="doc-row" data-event="change">
+              <div class="doc-head"><code class="doc-name">cb-radio-group:change</code></div>
+              <p>The visitor chose another option.</p>
+              <dl class="doc-keys">
+                <div data-field="selected">
+                  <dt>selected</dt>
+                  <dd>string · up to 40 chars, required</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="label">
+              <div class="doc-head"><code class="doc-name">::part(label)</code></div>
+              <p>The group's title.</p>
+            </div>
+            <div class="doc-row" data-part="option">
+              <div class="doc-head"><code class="doc-name">::part(option)</code></div>
+              <p>Each radio, with its label.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+
+      <section class="piece card" id="chip" data-tag="cb-chip">
+        <h2 class="piece-h"><span class="nm">Chip</span></h2>
+        <p class="about">
+          A small key that is on or off: it presses down, and turning on it goes lime, grows to fit
+          a check that pops in and throws a few stars. As a plain chip it is a small action.
+        </p>
+        <script type="text/html">
+          <cb-chip label="Puzzle" pressed></cb-chip>
+          <cb-chip label="Strategy"></cb-chip>
+          <cb-chip label="Co-op" pressed></cb-chip>
+          <cb-chip label="Add filter" icon="plus" plain></cb-chip>
+          <cb-chip label="Archived" disabled></cb-chip>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="label">
+              <div class="doc-head">
+                <code class="doc-name">label</code
+                ><span class="doc-type">string · up to 40 chars</span>
+              </div>
+              <p>The chip's text.</p>
+            </div>
+            <div class="doc-row" data-prop="pressed">
+              <div class="doc-head">
+                <code class="doc-name">pressed</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>Whether the chip is on.</p>
+            </div>
+            <div class="doc-row" data-prop="plain">
+              <div class="doc-head">
+                <code class="doc-name">plain</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>Makes the chip an action: it emits press and never stays on.</p>
+            </div>
+            <div class="doc-row" data-prop="icon">
+              <div class="doc-head">
+                <code class="doc-name">icon</code><span class="doc-type">enum</span>
+              </div>
+              <p>A small icon before the text of a plain chip.</p>
+              <ul class="doc-values">
+                <li>arrow-right</li>
+                <li>arrow-left</li>
+                <li>chevron-right</li>
+                <li>chevron-left</li>
+                <li>chevron-down</li>
+                <li>plus</li>
+                <li>minus</li>
+                <li>close</li>
+                <li>check</li>
+                <li>refresh</li>
+                <li>spark</li>
+                <li>bag</li>
+                <li>search</li>
+                <li>clock</li>
+                <li>play</li>
+                <li>pause</li>
+                <li>more</li>
+                <li>info</li>
+                <li>alert</li>
+                <li>menu</li>
+                <li>upload</li>
+                <li>calendar</li>
+                <li class="is-default">none</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="disabled">
+              <div class="doc-head">
+                <code class="doc-name">disabled</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>The chip cannot be pressed.</p>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Events</h4>
+            <div class="doc-row" data-event="change">
+              <div class="doc-head"><code class="doc-name">cb-chip:change</code></div>
+              <p>The visitor turned the chip on or off.</p>
+              <dl class="doc-keys">
+                <div data-field="pressed">
+                  <dt>pressed</dt>
+                  <dd>boolean, required</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="doc-row" data-event="press">
+              <div class="doc-head"><code class="doc-name">cb-chip:press</code></div>
+              <p>The visitor pressed a plain chip. No detail.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="chip">
+              <div class="doc-head"><code class="doc-name">::part(chip)</code></div>
+              <p>The chip.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+
+      <section class="piece card" id="segmented-control" data-tag="cb-segmented-control">
+        <h2 class="piece-h"><span class="nm">Segmented control</span></h2>
+        <p class="about">
+          Two to five options in a sunken well: the chosen one is an accent key that hops to it with
+          a spring and lands on its edge.
+        </p>
+        <script type="text/html" data-stage="col">
+          <cb-segmented-control
+            selected="week"
+            options='[{"id":"day","label":"Day"},{"id":"week","label":"Week"},{"id":"month","label":"Month"},{"id":"year","label":"Year"}]'
+          ></cb-segmented-control>
+          <cb-segmented-control
+            size="sm"
+            options='[{"id":"list","label":"List"},{"id":"grid","label":"Grid"}]'
+          ></cb-segmented-control>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="options">
+              <div class="doc-head">
+                <code class="doc-name">options</code
+                ><span class="doc-type">list · JSON · 2–5 items</span>
+              </div>
+              <p>The options, two to five; each has an id, a short label and an optional badge.</p>
+              <dl class="doc-keys">
+                <div data-field="id">
+                  <dt>id</dt>
+                  <dd>string · 1–40 chars, required</dd>
+                </div>
+                <div data-field="label">
+                  <dt>label</dt>
+                  <dd>string · 1–24 chars, required</dd>
+                </div>
+                <div data-field="badge">
+                  <dt>badge</dt>
+                  <dd>string · up to 16 chars</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="doc-row" data-prop="selected">
+              <div class="doc-head">
+                <code class="doc-name">selected</code
+                ><span class="doc-type">string · up to 40 chars</span>
+              </div>
+              <p>The id of the chosen option; the first when missing.</p>
+            </div>
+            <div class="doc-row" data-prop="size">
+              <div class="doc-head">
+                <code class="doc-name">size</code><span class="doc-type">enum</span>
+              </div>
+              <p>xs, sm, md, lg or xl: 28, 36, 46, 56 or 66 px tall.</p>
+              <ul class="doc-values">
+                <li>xs</li>
+                <li>sm</li>
+                <li class="is-default">md</li>
+                <li>lg</li>
+                <li>xl</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="texts">
+              <div class="doc-head">
+                <code class="doc-name">texts</code><span class="doc-type">object · JSON</span>
+              </div>
+              <p>
+                Replaces the component's own texts, one text per key; the built-in ones follow the
+                page's language (en, pt-BR).
+              </p>
+              <dl class="doc-keys">
+                <div data-text="label">
+                  <dt>label</dt>
+                  <dd>Options</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Events</h4>
+            <div class="doc-row" data-event="change">
+              <div class="doc-head"><code class="doc-name">cb-segmented-control:change</code></div>
+              <p>The visitor chose another option.</p>
+              <dl class="doc-keys">
+                <div data-field="selected">
+                  <dt>selected</dt>
+                  <dd>string · up to 40 chars, required</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="track">
+              <div class="doc-head"><code class="doc-name">::part(track)</code></div>
+              <p>The track.</p>
+            </div>
+            <div class="doc-row" data-part="thumb">
+              <div class="doc-head"><code class="doc-name">::part(thumb)</code></div>
+              <p>The raised thumb under the chosen option.</p>
+            </div>
+            <div class="doc-row" data-part="option">
+              <div class="doc-head"><code class="doc-name">::part(option)</code></div>
+              <p>Each option.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+
+      <section class="piece card" id="select-menu" data-tag="cb-select-menu">
+        <h2 class="piece-h"><span class="nm">Select menu</span></h2>
+        <p class="about">
+          A field that picks one option from a list: the key presses down, the list pops out over
+          the page, an accent key glides between rows and letters jump to an option.
+        </p>
+        <script type="text/html" data-stage="col">
+          <cb-select-menu
+            label="Region"
+            required
+            options='[{"id":"na","label":"North America"},{"id":"sa","label":"South America"},{"id":"eu","label":"Europe"},{"id":"as","label":"Asia"},{"id":"oc","label":"Oceania"}]'
+          ></cb-select-menu>
+          <cb-select-menu
+            label="Plan"
+            selected="team"
+            options='[{"id":"solo","label":"Solo"},{"id":"team","label":"Team"},{"id":"company","label":"Company"}]'
+          ></cb-select-menu>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="options">
+              <div class="doc-head">
+                <code class="doc-name">options</code
+                ><span class="doc-type">list · JSON · 1–200 items</span>
+              </div>
+              <p>The options: an id (what is submitted), the text shown and an optional hint.</p>
+              <dl class="doc-keys">
+                <div data-field="id">
+                  <dt>id</dt>
+                  <dd>string · 1–80 chars, required</dd>
+                </div>
+                <div data-field="label">
+                  <dt>label</dt>
+                  <dd>string · 1–80 chars, required</dd>
+                </div>
+                <div data-field="hint">
+                  <dt>hint</dt>
+                  <dd>string · up to 40 chars</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="doc-row" data-prop="selected">
+              <div class="doc-head">
+                <code class="doc-name">selected</code
+                ><span class="doc-type">string · up to 80 chars</span>
+              </div>
+              <p>The id of the option the select starts on; none by default.</p>
+            </div>
+            <div class="doc-row" data-prop="label">
+              <div class="doc-head">
+                <code class="doc-name">label</code
+                ><span class="doc-type">string · up to 80 chars</span>
+              </div>
+              <p>The field's label.</p>
+            </div>
+            <div class="doc-row" data-prop="hint">
+              <div class="doc-head">
+                <code class="doc-name">hint</code
+                ><span class="doc-type">string · up to 160 chars</span>
+              </div>
+              <p>A line of help under the field.</p>
+            </div>
+            <div class="doc-row" data-prop="required">
+              <div class="doc-head">
+                <code class="doc-name">required</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>An option must be chosen to send its form.</p>
+            </div>
+            <div class="doc-row" data-prop="error">
+              <div class="doc-head">
+                <code class="doc-name">error</code
+                ><span class="doc-type">string · up to 160 chars</span>
+              </div>
+              <p>A problem found by the page (a refusal from the server); shown under the field.</p>
+            </div>
+            <div class="doc-row" data-prop="disabled">
+              <div class="doc-head">
+                <code class="doc-name">disabled</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>
+                Shows the field dimmed and refuses input; a disabled fieldset around it does the
+                same.
+              </p>
+            </div>
+            <div class="doc-row" data-prop="texts">
+              <div class="doc-head">
+                <code class="doc-name">texts</code><span class="doc-type">object · JSON</span>
+              </div>
+              <p>
+                Replaces the component's own texts, one text per key; the built-in ones follow the
+                page's language (en, pt-BR).
+              </p>
+              <dl class="doc-keys">
+                <div data-text="placeholder">
+                  <dt>placeholder</dt>
+                  <dd>Choose one</dd>
+                </div>
+                <div data-text="required">
+                  <dt>required</dt>
+                  <dd>Choose an option.</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Events</h4>
+            <div class="doc-row" data-event="change">
+              <div class="doc-head"><code class="doc-name">cb-select-menu:change</code></div>
+              <p>The visitor chose another option.</p>
+              <dl class="doc-keys">
+                <div data-field="selected">
+                  <dt>selected</dt>
+                  <dd>string · up to 80 chars, required</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="label">
+              <div class="doc-head"><code class="doc-name">::part(label)</code></div>
+              <p>The label.</p>
+            </div>
+            <div class="doc-row" data-part="field">
+              <div class="doc-head"><code class="doc-name">::part(field)</code></div>
+              <p>The field that opens the list.</p>
+            </div>
+            <div class="doc-row" data-part="list">
+              <div class="doc-head"><code class="doc-name">::part(list)</code></div>
+              <p>The list of options.</p>
+            </div>
+            <div class="doc-row" data-part="option">
+              <div class="doc-head"><code class="doc-name">::part(option)</code></div>
+              <p>Each option.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+
+      <section class="piece card" id="range-slider" data-tag="cb-range-slider">
+        <h2 class="piece-h"><span class="nm">Range slider</span></h2>
+        <p class="about">
+          A slider for one number: a round key rides a thick filled track, tick pegs pop up as the
+          value passes and a value tag pops above the thumb and leans with the drag.
+        </p>
+        <script type="text/html" data-stage="col">
+          <cb-range-slider label="Brightness" value="60"></cb-range-slider>
+          <cb-range-slider label="Volume" value="3" min="0" max="10" step="1"></cb-range-slider>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="value">
+              <div class="doc-head">
+                <code class="doc-name">value</code
+                ><span class="doc-type">number · −1,000,000 to 1,000,000</span
+                ><span class="doc-default">default 0</span>
+              </div>
+              <p>The starting value.</p>
+            </div>
+            <div class="doc-row" data-prop="min">
+              <div class="doc-head">
+                <code class="doc-name">min</code
+                ><span class="doc-type">number · −1,000,000 to 1,000,000</span
+                ><span class="doc-default">default 0</span>
+              </div>
+              <p>Start of the scale.</p>
+            </div>
+            <div class="doc-row" data-prop="max">
+              <div class="doc-head">
+                <code class="doc-name">max</code
+                ><span class="doc-type">number · −1,000,000 to 1,000,000</span
+                ><span class="doc-default">default 100</span>
+              </div>
+              <p>End of the scale.</p>
+            </div>
+            <div class="doc-row" data-prop="step">
+              <div class="doc-head">
+                <code class="doc-name">step</code
+                ><span class="doc-type">number · 0.001–1,000,000</span
+                ><span class="doc-default">default 1</span>
+              </div>
+              <p>Distance between two values.</p>
+            </div>
+            <div class="doc-row" data-prop="unit">
+              <div class="doc-head">
+                <code class="doc-name">unit</code
+                ><span class="doc-type">string · up to 16 chars</span>
+              </div>
+              <p>
+                Unit shown with the number, like %, °, km or min. A word takes a space before it; a
+                sign does not.
+              </p>
+            </div>
+            <div class="doc-row" data-prop="label">
+              <div class="doc-head">
+                <code class="doc-name">label</code
+                ><span class="doc-type">string · up to 40 chars</span>
+              </div>
+              <p>What the number is.</p>
+            </div>
+            <div class="doc-row" data-prop="value-text">
+              <div class="doc-head">
+                <code class="doc-name">value-text</code
+                ><span class="doc-type">string · up to 80 chars</span>
+              </div>
+              <p>What a screen reader reads as the value; by default the number and its unit.</p>
+            </div>
+            <div class="doc-row" data-prop="bare">
+              <div class="doc-head">
+                <code class="doc-name">bare</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>Shows only the track: no header and no value bubble.</p>
+            </div>
+            <div class="doc-row" data-prop="disabled">
+              <div class="doc-head">
+                <code class="doc-name">disabled</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>
+                Shows the field dimmed and refuses input; a disabled fieldset around it does the
+                same.
+              </p>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Events</h4>
+            <div class="doc-row" data-event="change">
+              <div class="doc-head"><code class="doc-name">cb-range-slider:change</code></div>
+              <p>The visitor moved the slider.</p>
+              <dl class="doc-keys">
+                <div data-field="value">
+                  <dt>value</dt>
+                  <dd>number · −1,000,000 to 1,000,000, required</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="track">
+              <div class="doc-head"><code class="doc-name">::part(track)</code></div>
+              <p>The track with its fill.</p>
+            </div>
+            <div class="doc-row" data-part="thumb">
+              <div class="doc-head"><code class="doc-name">::part(thumb)</code></div>
+              <p>The raised thumb.</p>
+            </div>
+            <div class="doc-row" data-part="bubble">
+              <div class="doc-head"><code class="doc-name">::part(bubble)</code></div>
+              <p>The value bubble above the thumb.</p>
+            </div>
+            <div class="doc-row" data-part="value">
+              <div class="doc-head"><code class="doc-name">::part(value)</code></div>
+              <p>The number in the header.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+
+      <section class="piece card" id="number-stepper" data-tag="cb-number-stepper">
+        <h2 class="piece-h"><span class="nm">Number stepper</span></h2>
+        <p class="about">
+          Minus, a number, plus: two round keys press down and repeat while held, the digits roll in
+          a sunken well, and a limit answers with a rubber-band nudge.
+        </p>
+        <script type="text/html">
+          <cb-number-stepper label="Quantity" value="2" min="1" max="9"></cb-number-stepper>
+          <cb-number-stepper label="Players" value="4" compact></cb-number-stepper>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="value">
+              <div class="doc-head">
+                <code class="doc-name">value</code
+                ><span class="doc-type">number · −1,000,000 to 1,000,000</span
+                ><span class="doc-default">default 1</span>
+              </div>
+              <p>The starting value.</p>
+            </div>
+            <div class="doc-row" data-prop="min">
+              <div class="doc-head">
+                <code class="doc-name">min</code
+                ><span class="doc-type">number · −1,000,000 to 1,000,000</span
+                ><span class="doc-default">default 1</span>
+              </div>
+              <p>The lowest value.</p>
+            </div>
+            <div class="doc-row" data-prop="max">
+              <div class="doc-head">
+                <code class="doc-name">max</code
+                ><span class="doc-type">number · −1,000,000 to 1,000,000</span
+                ><span class="doc-default">default 10</span>
+              </div>
+              <p>The highest value.</p>
+            </div>
+            <div class="doc-row" data-prop="step">
+              <div class="doc-head">
+                <code class="doc-name">step</code
+                ><span class="doc-type">number · 0.001–1,000,000</span
+                ><span class="doc-default">default 1</span>
+              </div>
+              <p>How much one press changes the value.</p>
+            </div>
+            <div class="doc-row" data-prop="label">
+              <div class="doc-head">
+                <code class="doc-name">label</code
+                ><span class="doc-type">string · up to 40 chars</span>
+              </div>
+              <p>What the number is.</p>
+            </div>
+            <div class="doc-row" data-prop="unit">
+              <div class="doc-head">
+                <code class="doc-name">unit</code
+                ><span class="doc-type">string · up to 16 chars</span>
+              </div>
+              <p>
+                Unit shown with the number, like %, °, km or min. A word takes a space before it; a
+                sign does not.
+              </p>
+            </div>
+            <div class="doc-row" data-prop="compact">
+              <div class="doc-head">
+                <code class="doc-name">compact</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>Shows only the control, smaller; the label is still read by screen readers.</p>
+            </div>
+            <div class="doc-row" data-prop="disabled">
+              <div class="doc-head">
+                <code class="doc-name">disabled</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>
+                Shows the field dimmed and refuses input; a disabled fieldset around it does the
+                same.
+              </p>
+            </div>
+            <div class="doc-row" data-prop="texts">
+              <div class="doc-head">
+                <code class="doc-name">texts</code><span class="doc-type">object · JSON</span>
+              </div>
+              <p>
+                Replaces the component's own texts, one text per key; the built-in ones follow the
+                page's language (en, pt-BR).
+              </p>
+              <dl class="doc-keys">
+                <div data-text="decrease">
+                  <dt>decrease</dt>
+                  <dd>Decrease</dd>
+                </div>
+                <div data-text="increase">
+                  <dt>increase</dt>
+                  <dd>Increase</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Events</h4>
+            <div class="doc-row" data-event="change">
+              <div class="doc-head"><code class="doc-name">cb-number-stepper:change</code></div>
+              <p>The visitor changed the number.</p>
+              <dl class="doc-keys">
+                <div data-field="value">
+                  <dt>value</dt>
+                  <dd>number · −1,000,000 to 1,000,000, required</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="label">
+              <div class="doc-head"><code class="doc-name">::part(label)</code></div>
+              <p>The label.</p>
+            </div>
+            <div class="doc-row" data-part="pill">
+              <div class="doc-head"><code class="doc-name">::part(pill)</code></div>
+              <p>The control with the two buttons and the number.</p>
+            </div>
+            <div class="doc-row" data-part="value">
+              <div class="doc-head"><code class="doc-name">::part(value)</code></div>
+              <p>The number.</p>
+            </div>
+            <div class="doc-row" data-part="button">
+              <div class="doc-head"><code class="doc-name">::part(button)</code></div>
+              <p>The minus and plus buttons.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+
+      <section class="piece card" id="progress-bar" data-tag="cb-progress-bar">
+        <h2 class="piece-h"><span class="nm">Progress bar</span></h2>
+        <p class="about">
+          An XP bar: a thick outlined track that fills with a bounce, ticked every tenth at the
+          larger sizes; a bar that fills up turns lime and throws coins and stars.
+        </p>
+        <script type="text/html" data-stage="col">
+          <cb-progress-bar label="Level 7" progress="64"></cb-progress-bar>
+          <cb-progress-bar label="Upload" progress="100"></cb-progress-bar>
+          <cb-progress-bar
+            label="Steps"
+            progress="2"
+            max="5"
+            value-text="Step 2 of 5"
+            size="sm"
+          ></cb-progress-bar>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="progress">
+              <div class="doc-head">
+                <code class="doc-name">progress</code
+                ><span class="doc-type">number · 0–1,000,000,000</span
+                ><span class="doc-default">default 0</span>
+              </div>
+              <p>How far it is.</p>
+            </div>
+            <div class="doc-row" data-prop="max">
+              <div class="doc-head">
+                <code class="doc-name">max</code
+                ><span class="doc-type">number · 0–1,000,000,000</span
+                ><span class="doc-default">default 100</span>
+              </div>
+              <p>The value of a full bar.</p>
+            </div>
+            <div class="doc-row" data-prop="label">
+              <div class="doc-head">
+                <code class="doc-name">label</code
+                ><span class="doc-type">string · up to 80 chars</span>
+              </div>
+              <p>What is progressing, read by screen readers.</p>
+            </div>
+            <div class="doc-row" data-prop="value-text">
+              <div class="doc-head">
+                <code class="doc-name">value-text</code
+                ><span class="doc-type">string · up to 120 chars</span>
+              </div>
+              <p>What a screen reader reads as the value, like $12 to go.</p>
+            </div>
+            <div class="doc-row" data-prop="size">
+              <div class="doc-head">
+                <code class="doc-name">size</code><span class="doc-type">enum</span>
+              </div>
+              <p>xs, sm, md, lg or xl: 2, 4, 8, 12 or 16 px thick.</p>
+              <ul class="doc-values">
+                <li>xs</li>
+                <li>sm</li>
+                <li class="is-default">md</li>
+                <li>lg</li>
+                <li>xl</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="decorative">
+              <div class="doc-head">
+                <code class="doc-name">decorative</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>Hides the bar from screen readers, when text next to it says the same.</p>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="track">
+              <div class="doc-head"><code class="doc-name">::part(track)</code></div>
+              <p>The track.</p>
+            </div>
+            <div class="doc-row" data-part="fill">
+              <div class="doc-head"><code class="doc-name">::part(fill)</code></div>
+              <p>The filled part.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+
+      <section class="piece card" id="user-avatar" data-tag="cb-user-avatar">
+        <h2 class="piece-h"><span class="nm">User avatar</span></h2>
+        <p class="about">
+          The picture of a person as a player tile, or their initials on a bright color that comes
+          from the name, on a hard edge, with an optional status dot, name and line.
+        </p>
+        <script type="text/html">
+          <cb-user-avatar
+            person="Ada Lovelace"
+            line="Team captain"
+            status="online"
+            show-name
+          ></cb-user-avatar>
+          <cb-user-avatar person="Grace Hopper" status="away" size="lg"></cb-user-avatar>
+          <cb-user-avatar person="Alan Turing" status="busy"></cb-user-avatar>
+          <cb-user-avatar person="Katherine Johnson" status="offline" size="sm"></cb-user-avatar>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="person">
+              <div class="doc-head">
+                <code class="doc-name">person</code
+                ><span class="doc-type">string · up to 80 chars</span>
+              </div>
+              <p>The person's name: names the picture and gives the initials.</p>
+            </div>
+            <div class="doc-row" data-prop="image">
+              <div class="doc-head">
+                <code class="doc-name">image</code><span class="doc-type">url</span>
+              </div>
+              <p>
+                Address of a picture; it takes the place of what the component draws without one.
+              </p>
+            </div>
+            <div class="doc-row" data-prop="line">
+              <div class="doc-head">
+                <code class="doc-name">line</code
+                ><span class="doc-type">string · up to 80 chars</span>
+              </div>
+              <p>A line under the name, like a role.</p>
+            </div>
+            <div class="doc-row" data-prop="show-name">
+              <div class="doc-head">
+                <code class="doc-name">show-name</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>Shows the name (and the line) beside the picture.</p>
+            </div>
+            <div class="doc-row" data-prop="size">
+              <div class="doc-head">
+                <code class="doc-name">size</code><span class="doc-type">enum</span>
+              </div>
+              <p>xs, sm, md, lg or xl: 24, 32, 44, 60 or 88 px wide (the picture).</p>
+              <ul class="doc-values">
+                <li>xs</li>
+                <li>sm</li>
+                <li class="is-default">md</li>
+                <li>lg</li>
+                <li>xl</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="status">
+              <div class="doc-head">
+                <code class="doc-name">status</code><span class="doc-type">enum</span>
+              </div>
+              <p>A dot on the picture: online, away, busy or offline.</p>
+              <ul class="doc-values">
+                <li class="is-default">none</li>
+                <li>online</li>
+                <li>away</li>
+                <li>busy</li>
+                <li>offline</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="texts">
+              <div class="doc-head">
+                <code class="doc-name">texts</code><span class="doc-type">object · JSON</span>
+              </div>
+              <p>
+                Replaces the component's own texts, one text per key; the built-in ones follow the
+                page's language (en, pt-BR).
+              </p>
+              <dl class="doc-keys">
+                <div data-text="online">
+                  <dt>online</dt>
+                  <dd>online</dd>
+                </div>
+                <div data-text="away">
+                  <dt>away</dt>
+                  <dd>away</dd>
+                </div>
+                <div data-text="busy">
+                  <dt>busy</dt>
+                  <dd>busy</dd>
+                </div>
+                <div data-text="offline">
+                  <dt>offline</dt>
+                  <dd>offline</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="picture">
+              <div class="doc-head"><code class="doc-name">::part(picture)</code></div>
+              <p>The picture tile.</p>
+            </div>
+            <div class="doc-row" data-part="name">
+              <div class="doc-head"><code class="doc-name">::part(name)</code></div>
+              <p>The name.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+
+      <section class="piece card" id="badge" data-tag="cb-badge">
+        <h2 class="piece-h"><span class="nm">Badge</span></h2>
+        <p class="about">
+          A small label or count on a chunky outlined pill, in five tones, or only a dot; a new
+          count pops in, and past its most it shows 99+.
+        </p>
+        <script type="text/html">
+          <cb-badge label="New" tone="accent"></cb-badge>
+          <cb-badge label="Beta"></cb-badge>
+          <cb-badge label="Paid" tone="good"></cb-badge>
+          <cb-badge label="Due soon" tone="warn"></cb-badge>
+          <cb-badge label="Failed" tone="bad"></cb-badge>
+          <cb-badge count="128" tone="accent"></cb-badge>
+          <cb-badge label="Unread" dot></cb-badge>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="label">
+              <div class="doc-head">
+                <code class="doc-name">label</code
+                ><span class="doc-type">string · up to 30 chars</span>
+              </div>
+              <p>The badge's text.</p>
+            </div>
+            <div class="doc-row" data-prop="count">
+              <div class="doc-head">
+                <code class="doc-name">count</code
+                ><span class="doc-type">whole number · 0–1,000,000,000</span>
+              </div>
+              <p>A number shown instead of the label.</p>
+            </div>
+            <div class="doc-row" data-prop="max">
+              <div class="doc-head">
+                <code class="doc-name">max</code
+                ><span class="doc-type">whole number · 1–1,000,000,000</span
+                ><span class="doc-default">default 99</span>
+              </div>
+              <p>The most the count shows; above it the badge shows this number and a plus.</p>
+            </div>
+            <div class="doc-row" data-prop="tone">
+              <div class="doc-head">
+                <code class="doc-name">tone</code><span class="doc-type">enum</span>
+              </div>
+              <p>The color: neutral, accent, good, warn or bad.</p>
+              <ul class="doc-values">
+                <li class="is-default">neutral</li>
+                <li>accent</li>
+                <li>good</li>
+                <li>warn</li>
+                <li>bad</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="dot">
+              <div class="doc-head">
+                <code class="doc-name">dot</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>Shows only a dot; the label or the count is read by screen readers.</p>
+            </div>
+            <div class="doc-row" data-prop="texts">
+              <div class="doc-head">
+                <code class="doc-name">texts</code><span class="doc-type">object · JSON</span>
+              </div>
+              <p>
+                Replaces the component's own texts, one text per key; the built-in ones follow the
+                page's language (en, pt-BR). A text that counts something keeps its
+                <code>{placeholders}</code>.
+              </p>
+              <dl class="doc-keys">
+                <div data-text="over">
+                  <dt>over</dt>
+                  <dd>{max}+</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="badge">
+              <div class="doc-head"><code class="doc-name">::part(badge)</code></div>
+              <p>The badge.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+
+      <section class="piece card" id="hover-tip" data-tag="cb-hover-tip">
+        <h2 class="piece-h"><span class="nm">Hover tip</span></h2>
+        <p class="about">
+          A short note next to a word or a round info key: a small outlined card pops out on hover,
+          focus or a press, on any side, wherever there is room.
+        </p>
+        <script type="text/html">
+          <cb-hover-tip text="Billed once a year, in advance."></cb-hover-tip>
+          <cb-hover-tip text="Shown to everyone on your team." side="below"></cb-hover-tip>
+          <cb-hover-tip text="You can change it later." side="end"></cb-hover-tip>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="text">
+              <div class="doc-head">
+                <code class="doc-name">text</code
+                ><span class="doc-type">string · up to 240 chars</span>
+              </div>
+              <p>The note.</p>
+            </div>
+            <div class="doc-row" data-prop="side">
+              <div class="doc-head">
+                <code class="doc-name">side</code><span class="doc-type">enum</span>
+              </div>
+              <p>
+                The side the note prefers: above or below the mark, or before (start) or after (end)
+                it in the reading direction. It takes the opposite side when there is no room.
+              </p>
+              <ul class="doc-values">
+                <li class="is-default">above</li>
+                <li>below</li>
+                <li>start</li>
+                <li>end</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="texts">
+              <div class="doc-head">
+                <code class="doc-name">texts</code><span class="doc-type">object · JSON</span>
+              </div>
+              <p>
+                Replaces the component's own texts, one text per key; the built-in ones follow the
+                page's language (en, pt-BR).
+              </p>
+              <dl class="doc-keys">
+                <div data-text="label">
+                  <dt>label</dt>
+                  <dd>More information</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Slots</h4>
+            <div class="doc-row" data-slot="default">
+              <div class="doc-head"><code class="doc-name">inside the tag</code></div>
+              <p>The word or phrase the note is about; without it an info button shows.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="mark">
+              <div class="doc-head"><code class="doc-name">::part(mark)</code></div>
+              <p>What the note hangs from: the phrase or the info button.</p>
+            </div>
+            <div class="doc-row" data-part="tip">
+              <div class="doc-head"><code class="doc-name">::part(tip)</code></div>
+              <p>The note.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+
+      <section class="piece card" id="text-link" data-tag="cb-text-link">
+        <h2 class="piece-h"><span class="nm">Text link</span></h2>
+        <p class="about">
+          A link inside a line of text: bold accent words over a thick underline that the accent
+          floods on hover, with an optional icon that hops the way it points.
+        </p>
+        <script type="text/html" data-stage="col">
+          <cb-text-link
+            label="Read the pricing guide"
+            link="https://example.com/pricing"
+            icon="arrow-right"
+          ></cb-text-link>
+          <cb-text-link
+            label="Open the changelog"
+            link="https://example.com/changelog"
+            new-tab
+          ></cb-text-link>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="label">
+              <div class="doc-head">
+                <code class="doc-name">label</code
+                ><span class="doc-type">string · up to 120 chars</span>
+              </div>
+              <p>The link's text.</p>
+            </div>
+            <div class="doc-row" data-prop="link">
+              <div class="doc-head">
+                <code class="doc-name">link</code><span class="doc-type">url</span>
+              </div>
+              <p>The address the link opens.</p>
+            </div>
+            <div class="doc-row" data-prop="new-tab">
+              <div class="doc-head">
+                <code class="doc-name">new-tab</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>Opens the address in a new tab.</p>
+            </div>
+            <div class="doc-row" data-prop="icon">
+              <div class="doc-head">
+                <code class="doc-name">icon</code><span class="doc-type">enum</span>
+              </div>
+              <p>The icon next to the text, if any.</p>
+              <ul class="doc-values">
+                <li>arrow-right</li>
+                <li>arrow-left</li>
+                <li>chevron-right</li>
+                <li>chevron-left</li>
+                <li>chevron-down</li>
+                <li>plus</li>
+                <li>minus</li>
+                <li>close</li>
+                <li>check</li>
+                <li>refresh</li>
+                <li>spark</li>
+                <li>bag</li>
+                <li>search</li>
+                <li>clock</li>
+                <li>play</li>
+                <li>pause</li>
+                <li>more</li>
+                <li>info</li>
+                <li>alert</li>
+                <li>menu</li>
+                <li>upload</li>
+                <li>calendar</li>
+                <li class="is-default">none</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="icon-side">
+              <div class="doc-head">
+                <code class="doc-name">icon-side</code><span class="doc-type">enum</span>
+              </div>
+              <p>Whether the icon sits after the text (end) or before it (start).</p>
+              <ul class="doc-values">
+                <li class="is-default">end</li>
+                <li>start</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="texts">
+              <div class="doc-head">
+                <code class="doc-name">texts</code><span class="doc-type">object · JSON</span>
+              </div>
+              <p>
+                Replaces the component's own texts, one text per key; the built-in ones follow the
+                page's language (en, pt-BR).
+              </p>
+              <dl class="doc-keys">
+                <div data-text="newTab">
+                  <dt>newTab</dt>
+                  <dd>(opens in a new tab)</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="link">
+              <div class="doc-head"><code class="doc-name">::part(link)</code></div>
+              <p>The link.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+
+      <section class="piece card" id="spinner" data-tag="cb-spinner">
+        <h2 class="piece-h"><span class="nm">Spinner</span></h2>
+        <p class="about">
+          Work in progress with no known end: three outlined tokens in the accent and the play
+          colors hop in turn, like a game that is loading.
+        </p>
+        <script type="text/html">
+          <cb-spinner label="Loading the next level" size="sm"></cb-spinner>
+          <cb-spinner label="Loading the next level"></cb-spinner>
+          <cb-spinner label="Loading the next level" size="xl"></cb-spinner>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="label">
+              <div class="doc-head">
+                <code class="doc-name">label</code
+                ><span class="doc-type">string · up to 60 chars</span>
+              </div>
+              <p>What is loading, read by screen readers.</p>
+            </div>
+            <div class="doc-row" data-prop="size">
+              <div class="doc-head">
+                <code class="doc-name">size</code><span class="doc-type">enum</span>
+              </div>
+              <p>xs, sm, md, lg or xl: 16, 20, 28, 40 or 56 px wide.</p>
+              <ul class="doc-values">
+                <li>xs</li>
+                <li>sm</li>
+                <li class="is-default">md</li>
+                <li>lg</li>
+                <li>xl</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="decorative">
+              <div class="doc-head">
+                <code class="doc-name">decorative</code><span class="doc-type">boolean</span
+                ><span class="doc-default">default false</span>
+              </div>
+              <p>Hides the spinner from screen readers, when text next to it says the same.</p>
+            </div>
+            <div class="doc-row" data-prop="texts">
+              <div class="doc-head">
+                <code class="doc-name">texts</code><span class="doc-type">object · JSON</span>
+              </div>
+              <p>
+                Replaces the component's own texts, one text per key; the built-in ones follow the
+                page's language (en, pt-BR).
+              </p>
+              <dl class="doc-keys">
+                <div data-text="loading">
+                  <dt>loading</dt>
+                  <dd>Loading</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="spinner">
+              <div class="doc-head"><code class="doc-name">::part(spinner)</code></div>
+              <p>The three tokens.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+
+      <section class="piece card" id="skeleton" data-tag="cb-skeleton">
+        <h2 class="piece-h"><span class="nm">Skeleton</span></h2>
+        <p class="about">
+          A placeholder for content on its way: lines of text, an avatar tile or a block, in sunken
+          wells where arcade loading stripes march along.
+        </p>
+        <script type="text/html" data-stage="top">
+          <cb-skeleton shape="circle"></cb-skeleton>
+          <cb-skeleton lines="3" style="flex: 1 1 200px"></cb-skeleton>
+          <cb-skeleton shape="block" height="96" style="flex: 1 1 160px"></cb-skeleton>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="shape">
+              <div class="doc-head">
+                <code class="doc-name">shape</code><span class="doc-type">enum</span>
+              </div>
+              <p>
+                Lines of text, a circle (a picture of a person) or a block (a picture, a chart).
+              </p>
+              <ul class="doc-values">
+                <li class="is-default">line</li>
+                <li>circle</li>
+                <li>block</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="lines">
+              <div class="doc-head">
+                <code class="doc-name">lines</code><span class="doc-type">whole number · 1–8</span
+                ><span class="doc-default">default 1</span>
+              </div>
+              <p>With line: how many lines; the last of several is shorter, like a paragraph.</p>
+            </div>
+            <div class="doc-row" data-prop="size">
+              <div class="doc-head">
+                <code class="doc-name">size</code><span class="doc-type">enum</span>
+              </div>
+              <p>xs, sm, md, lg or xl: 24, 32, 44, 60 or 88 px wide (with circle).</p>
+              <ul class="doc-values">
+                <li>xs</li>
+                <li>sm</li>
+                <li class="is-default">md</li>
+                <li>lg</li>
+                <li>xl</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="height">
+              <div class="doc-head">
+                <code class="doc-name">height</code
+                ><span class="doc-type">whole number · 16–1,000</span
+                ><span class="doc-default">default 120</span>
+              </div>
+              <p>With block: how tall it is, in px.</p>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="bone">
+              <div class="doc-head"><code class="doc-name">::part(bone)</code></div>
+              <p>Each placeholder shape.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+
+      <section class="piece card" id="divider" data-tag="cb-divider">
+        <h2 class="piece-h"><span class="nm">Divider</span></h2>
+        <p class="about">
+          A rule between content: a thick rounded bar in the edge color, with an optional label on a
+          chunky pill.
+        </p>
+        <script type="text/html" data-stage="col">
+          <cb-divider></cb-divider>
+          <cb-divider label="Or"></cb-divider>
+          <div style="display: flex; gap: 16px; align-items: center; height: 32px">
+            <span>Docs</span>
+            <cb-divider orientation="vertical"></cb-divider>
+            <span>Pricing</span>
+          </div>
+        </script>
+        <template class="docs">
+          <section class="doc-group">
+            <h4>Props</h4>
+            <div class="doc-row" data-prop="label">
+              <div class="doc-head">
+                <code class="doc-name">label</code
+                ><span class="doc-type">string · up to 60 chars</span>
+              </div>
+              <p>A short text in the middle of the rule.</p>
+            </div>
+            <div class="doc-row" data-prop="orientation">
+              <div class="doc-head">
+                <code class="doc-name">orientation</code><span class="doc-type">enum</span>
+              </div>
+              <p>Across the content (horizontal) or between items of a row (vertical).</p>
+              <ul class="doc-values">
+                <li class="is-default">horizontal</li>
+                <li>vertical</li>
+              </ul>
+            </div>
+            <div class="doc-row" data-prop="theme">
+              <div class="doc-head">
+                <code class="doc-name">theme</code><span class="doc-type">enum</span>
+              </div>
+              <p>Color theme: auto follows the page's color-scheme, light and dark force one.</p>
+              <ul class="doc-values">
+                <li class="is-default">auto</li>
+                <li>light</li>
+                <li>dark</li>
+              </ul>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>Parts</h4>
+            <div class="doc-row" data-part="line">
+              <div class="doc-head"><code class="doc-name">::part(line)</code></div>
+              <p>Each line of the rule.</p>
+            </div>
+            <div class="doc-row" data-part="label">
+              <div class="doc-head"><code class="doc-name">::part(label)</code></div>
+              <p>The text in the middle.</p>
+            </div>
+          </section>
+          <section class="doc-group">
+            <h4>CSS variables</h4>
+            <div class="doc-row" data-css-var="--cb-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-accent</code
+                ><span class="doc-default">default #5b45ff</span>
+              </div>
+              <p>
+                Accent color: the key color, fills and focus; the play colors are rotated from it.
+              </p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-on-accent">
+              <div class="doc-head">
+                <code class="doc-name">--cb-on-accent</code
+                ><span class="doc-default">default #ffffff</span>
+              </div>
+              <p>Text and icons drawn on top of the accent color.</p>
+            </div>
+            <div class="doc-row" data-css-var="--cb-radius">
+              <div class="doc-head">
+                <code class="doc-name">--cb-radius</code
+                ><span class="doc-default">default 16px</span>
+              </div>
+              <p>
+                Corner radius of the keys and large surfaces; smaller ones scale from it. Pills and
+                round controls follow it too: 0 makes everything square.
+              </p>
+            </div>
+          </section>
+        </template>
+      </section>
+    </main>
+
+    <script>
+      (() => {
+        const PREFIX = "cb";
+        const root = document.documentElement;
+
+        // Theme: drives the page's color-scheme, which every component in `auto` follows.
+        const themeSwitch = document.querySelector("[data-theme-switch]");
+        themeSwitch.addEventListener("click", (event) => {
+          const button = event.target.closest("button");
+          if (!button) return;
+          for (const other of themeSwitch.querySelectorAll("button"))
+            other.setAttribute("aria-pressed", String(other === button));
+          const value = button.dataset.value;
+          if (value === "auto") delete root.dataset.theme;
+          else root.dataset.theme = value;
+        });
+
+        // Accent colors: the public variables, set on the page.
+        const swatches = document.querySelector("[data-swatches]");
+        swatches.addEventListener("click", (event) => {
+          const button = event.target.closest("button");
+          if (!button) return;
+          for (const other of swatches.querySelectorAll("button"))
+            other.setAttribute("aria-pressed", String(other === button));
+          for (const [name, value] of [
+            [`--${PREFIX}-accent`, button.dataset.accent],
+            [`--${PREFIX}-on-accent`, button.dataset.on],
+          ]) {
+            if (value) root.style.setProperty(name, value);
+            else root.style.removeProperty(name);
+          }
+        });
+
+        // Radius: the third public variable, from square to round.
+        const radius = document.querySelector("[data-radius]");
+        const radiusOut = document.querySelector("[data-radius-out]");
+        const radiusDefault = Number(radius.defaultValue);
+        const showRadius = () => {
+          const value = Number(radius.value);
+          radiusOut.textContent = `${String(value)}px`;
+          radius.style.setProperty("--fill-to", `${String((value / Number(radius.max)) * 100)}%`);
+          if (value === radiusDefault) root.style.removeProperty(`--${PREFIX}-radius`);
+          else root.style.setProperty(`--${PREFIX}-radius`, `${String(value)}px`);
+        };
+        radius.addEventListener("input", showRadius);
+        showRadius();
+
+        // Source code of an example: its template, dedented.
+        const dedent = (text) => {
+          const lines = text.replace(/^\s*\n|\n\s*$/g, "").split("\n");
+          const indent = Math.min(
+            ...lines.filter((line) => line.trim()).map((line) => line.match(/^ */)[0].length),
+          );
+          return lines.map((line) => line.slice(indent)).join("\n");
+        };
+        const escape = (text) =>
+          text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const highlight = (source) =>
+          escape(source).replace(
+            /(&lt;\/?)([a-z][\w-]*)([^]*?)(\/?&gt;)/g,
+            (_, open, tag, attrs, close) =>
+              `<span class="p">${open}</span><span class="t">${tag}</span>` +
+              attrs.replace(
+                /([\w-]+)(=)("[^"]*"|'[^']*')?/g,
+                (_m, name, eq, value) =>
+                  `<span class="a">${name}</span><span class="p">${eq}</span><span class="v">${value ?? ""}</span>`,
+              ) +
+              `<span class="p">${close}</span>`,
+          );
+
+        const copyText = async (text) => {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch {
+            const area = document.createElement("textarea");
+            area.value = text;
+            area.setAttribute("readonly", "");
+            area.style.position = "fixed";
+            area.style.opacity = "0";
+            document.body.append(area);
+            area.select();
+            const done = document.execCommand("copy");
+            area.remove();
+            return done;
+          }
+        };
+
+        const index = document.querySelector("[data-index]");
+        let number = 0;
+        for (const piece of document.querySelectorAll(".piece")) {
+          number += 1;
+          const tag = piece.dataset.tag;
+          const heading = piece.querySelector(".piece-h");
+          heading.insertAdjacentHTML(
+            "afterbegin",
+            `<span class="no">${String(number).padStart(2, "0")}</span>`,
+          );
+          heading.insertAdjacentHTML("beforeend", `<code>${tag}</code>`);
+          const name = heading.querySelector(".nm").textContent;
+          index.insertAdjacentHTML("beforeend", `<li><a href="#${piece.id}">${name}</a></li>`);
+
+          const example = piece.querySelector('script[type="text/html"]');
+          const source = dedent(example.textContent);
+          const template = document.createElement("template");
+          template.innerHTML = source;
+          const pair = document.createElement("div");
+          pair.className = "pair";
+          pair.innerHTML = `
+            <div>
+              <div class="stage ${example.dataset.stage ?? ""}"></div>
+            </div>
+            <figure class="code">
+              <div class="code-bar">
+                <div class="tabs" role="tablist" aria-label="${tag}"></div>
+                <button type="button" class="copy">Copy</button>
+              </div>
+              <div class="panel" role="tabpanel" data-panel="code">
+                <pre><code>${highlight(source)}</code></pre>
+              </div>
+            </figure>`;
+          pair.querySelector(".stage").append(template.content.cloneNode(true));
+          example.replaceWith(pair);
+
+          // Tabs: the code of the example and, where they are written, the component's docs.
+          const figure = pair.querySelector(".code");
+          const docs = piece.querySelector("template.docs");
+          if (docs) {
+            const panel = document.createElement("div");
+            panel.className = "panel docs";
+            panel.setAttribute("role", "tabpanel");
+            panel.dataset.panel = "docs";
+            panel.hidden = true;
+            panel.append(docs.content.cloneNode(true));
+            figure.append(panel);
+          }
+          const tabs = figure.querySelector(".tabs");
+          for (const panel of figure.querySelectorAll(".panel")) {
+            panel.id = `${piece.id}-${panel.dataset.panel}`;
+            const tab = document.createElement("button");
+            tab.type = "button";
+            tab.setAttribute("role", "tab");
+            tab.id = `${panel.id}-tab`;
+            tab.setAttribute("aria-controls", panel.id);
+            tab.setAttribute("aria-selected", String(!panel.hidden));
+            tab.tabIndex = panel.hidden ? -1 : 0;
+            tab.textContent = panel.dataset.panel === "docs" ? "Docs" : "Code";
+            panel.setAttribute("aria-labelledby", tab.id);
+            tabs.append(tab);
+          }
+          const choose = (tab) => {
+            for (const other of tabs.children) {
+              const on = other === tab;
+              other.setAttribute("aria-selected", String(on));
+              other.tabIndex = on ? 0 : -1;
+              document.getElementById(other.getAttribute("aria-controls")).hidden = !on;
+            }
+            figure.dataset.tab = tab.textContent;
+          };
+          tabs.addEventListener("click", (event) => {
+            const tab = event.target.closest('[role="tab"]');
+            if (tab) choose(tab);
+          });
+          tabs.addEventListener("keydown", (event) => {
+            const list = [...tabs.children];
+            const at = list.indexOf(document.activeElement);
+            const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+            if (at === -1 || step === undefined) return;
+            event.preventDefault();
+            const next = list[(at + step + list.length) % list.length];
+            choose(next);
+            next.focus();
+          });
+
+          const copy = pair.querySelector(".copy");
+          copy.addEventListener("click", async () => {
+            const done = await copyText(source);
+            copy.textContent = done ? "Copied" : "Select and copy";
+            copy.toggleAttribute("data-done", done);
+            setTimeout(() => {
+              copy.textContent = "Copy";
+              copy.removeAttribute("data-done");
+            }, 1600);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

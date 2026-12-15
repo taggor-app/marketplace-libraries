@@ -4,9 +4,12 @@ Component libraries for [Taggor](https://taggor.dev), each with its own look. A 
 folder of components that share tokens, helpers and a tag prefix, ready to publish to a Taggor
 workspace and to list on the [marketplace](https://taggor.dev/marketplace) as a bundle.
 
-| Library                              | Prefix | Components | Look                                                        |
-| ------------------------------------ | ------ | ---------- | ----------------------------------------------------------- |
-| [Night Drive](libraries/night-drive) | `nd-`  | 70         | Physical depth, soft glows and spring motion in one accent. |
+| Library                                                | Prefix | Components | Look                                                               |
+| ------------------------------------------------------ | ------ | ---------- | ------------------------------------------------------------------ |
+| [Night Drive](libraries/night-drive)                   | `nd-`  | 70         | Physical depth, soft glows and spring motion in one accent.        |
+| [Monospace Manifesto](libraries/monospace-manifesto)   | `mm-`  | 19         | Plain text set well: one monospace family, one ink, hard corners.  |
+| [Frosted Ledger](libraries/frosted-ledger)             | `fl-`  | 19         | Frosted glass with tight corners, hairline edges and one accent.   |
+| [Combo Breaker Arcade](libraries/combo-breaker-arcade) | `cb-`  | 19         | Arcade keys: chunky outlined caps that press down onto their edge. |
 
 ## Use it
 
@@ -50,11 +53,12 @@ scripts/                     repository scripts
 taggor.json                  every component and shared folder (written by `npm run sync`)
 ```
 
-One `package.json` and one `taggor.json` serve every library. A library split into groups (Night
-Drive) has a `taggor.json` of its own, which the root one includes: it names the library's group
-and shared folder and includes `pieces/` and `blocks/`, each with a `taggor.json` of its group and
-components. `npm run sync` keeps all of them in step with the folders. A component's folder has no prefix
-(`price-tag`); its tag has the library's (`nd-price-tag`).
+One `package.json` and one `taggor.json` serve every library. A library with a group has a
+`taggor.json` of its own, which the root one includes: it names the library's group and shared
+folder and lists its components, or, in a library split into `pieces/` and `blocks/` (Night Drive),
+includes those folders, each with a `taggor.json` of its group and components. `npm run sync` keeps
+all of them in step with the folders. A component's folder has no prefix (`price-tag`); its tag
+has the library's (`nd-price-tag`).
 
 ## Work on it
 

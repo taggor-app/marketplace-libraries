@@ -19,11 +19,12 @@ scripts/                     repository scripts
 taggor.json                  every component and shared folder (written by `npm run sync`)
 ```
 
-A library split into groups keeps a `taggor.json` of its own (its `group`, its shared folder and
-`include: ["pieces", "blocks"]`), and so does each of those folders (its `group` and its
-components). A piece is a component another one draws; a block is one nothing draws. `npm run sync`
+A library with a group keeps a `taggor.json` of its own: its `group`, its shared folder and its
+components (`components/<name>`). A larger one splits them into `pieces/` and `blocks/` with
+`include: ["pieces", "blocks"]`, and each of those folders has a `taggor.json` of its `group` and
+components. A piece is a component another one draws; a block is one nothing draws. `npm run sync`
 fills the component lists and stops if a component sits in the wrong folder. A group is written in
-lowercase: `night drive`, `pieces`, `blocks`.
+lowercase: `frosted ledger`, `night drive`, `pieces`, `blocks`.
 
 ## Commands
 

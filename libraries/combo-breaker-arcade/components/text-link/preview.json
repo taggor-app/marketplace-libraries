@@ -1,0 +1,8 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "label": "See the full rules",
+    "link": "https://example.com/rules",
+    "icon": "arrow-right"
+  }
+}

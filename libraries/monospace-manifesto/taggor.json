@@ -1,0 +1,88 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-config/v1.json",
+  "group": "monospace manifesto",
+  "components": [
+    {
+      "name": "mm-badge",
+      "path": "components/badge"
+    },
+    {
+      "name": "mm-button",
+      "path": "components/button"
+    },
+    {
+      "name": "mm-check-box",
+      "path": "components/check-box"
+    },
+    {
+      "name": "mm-chip",
+      "path": "components/chip"
+    },
+    {
+      "name": "mm-divider",
+      "path": "components/divider"
+    },
+    {
+      "name": "mm-hover-tip",
+      "path": "components/hover-tip"
+    },
+    {
+      "name": "mm-icon-button",
+      "path": "components/icon-button"
+    },
+    {
+      "name": "mm-number-stepper",
+      "path": "components/number-stepper"
+    },
+    {
+      "name": "mm-progress-bar",
+      "path": "components/progress-bar"
+    },
+    {
+      "name": "mm-radio-group",
+      "path": "components/radio-group"
+    },
+    {
+      "name": "mm-range-slider",
+      "path": "components/range-slider"
+    },
+    {
+      "name": "mm-segmented-control",
+      "path": "components/segmented-control"
+    },
+    {
+      "name": "mm-select-menu",
+      "path": "components/select-menu"
+    },
+    {
+      "name": "mm-skeleton",
+      "path": "components/skeleton"
+    },
+    {
+      "name": "mm-spinner",
+      "path": "components/spinner"
+    },
+    {
+      "name": "mm-text-field",
+      "path": "components/text-field"
+    },
+    {
+      "name": "mm-text-link",
+      "path": "components/text-link"
+    },
+    {
+      "name": "mm-toggle-switch",
+      "path": "components/toggle-switch"
+    },
+    {
+      "name": "mm-user-avatar",
+      "path": "components/user-avatar"
+    }
+  ],
+  "shared": [
+    {
+      "name": "monospace-manifesto",
+      "path": "shared"
+    }
+  ]
+}

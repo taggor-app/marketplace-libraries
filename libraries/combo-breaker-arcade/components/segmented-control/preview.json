@@ -1,0 +1,23 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "options": [
+      {
+        "id": "day",
+        "label": "Day"
+      },
+      {
+        "id": "week",
+        "label": "Week"
+      },
+      {
+        "id": "month",
+        "label": "Month"
+      },
+      {
+        "id": "year",
+        "label": "Year"
+      }
+    ]
+  }
+}

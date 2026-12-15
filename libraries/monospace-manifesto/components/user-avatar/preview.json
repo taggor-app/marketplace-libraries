@@ -1,0 +1,9 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "person": "Ada Lovelace",
+    "showName": true,
+    "line": "Mathematician",
+    "status": "online"
+  }
+}

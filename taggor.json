@@ -1,6 +1,11 @@
 {
   "$schema": "https://taggor.dev/schema/taggor-config/v1.json",
-  "include": ["libraries/night-drive"],
+  "include": [
+    "libraries/night-drive",
+    "libraries/monospace-manifesto",
+    "libraries/combo-breaker-arcade",
+    "libraries/frosted-ledger"
+  ],
   "components": [],
   "shared": []
 }

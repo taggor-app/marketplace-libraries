@@ -1,0 +1,9 @@
+{
+  "errRequired": "This field is required.",
+  "errEmail": "Enter a valid address, like name@example.com.",
+  "valid": "Looks good",
+  "counter": "{n} of {max} characters",
+  "errUrl": "Enter a full address, like https://example.com.",
+  "errTel": "Enter a phone number with its area code.",
+  "errNumber": "Enter a number."
+}

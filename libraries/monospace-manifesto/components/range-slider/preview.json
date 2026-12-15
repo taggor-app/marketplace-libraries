@@ -1,0 +1,7 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "label": "Brightness",
+    "value": 60
+  }
+}

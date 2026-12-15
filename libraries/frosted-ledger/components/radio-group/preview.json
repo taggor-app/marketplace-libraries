@@ -1,0 +1,12 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "label": "Billing",
+    "options": [
+      { "id": "monthly", "label": "Monthly", "hint": "Pay as you go, cancel any time." },
+      { "id": "yearly", "label": "Yearly", "hint": "Two months free." },
+      { "id": "invoice", "label": "Invoice", "hint": "For teams of 20 or more." }
+    ],
+    "selected": "yearly"
+  }
+}

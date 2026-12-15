@@ -1,0 +1,8 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "label": "Read the pricing guide",
+    "link": "https://example.com/pricing",
+    "icon": "arrow-right"
+  }
+}

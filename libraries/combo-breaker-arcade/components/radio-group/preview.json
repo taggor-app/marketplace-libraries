@@ -1,0 +1,12 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-preview/v1.json",
+  "props": {
+    "label": "Difficulty",
+    "options": [
+      { "id": "easy", "label": "Easy", "hint": "Hints on every level." },
+      { "id": "normal", "label": "Normal", "hint": "The game as it was meant to be played." },
+      { "id": "hard", "label": "Hard", "hint": "No hints, one life." }
+    ],
+    "selected": "normal"
+  }
+}

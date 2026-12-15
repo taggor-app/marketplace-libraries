@@ -1,0 +1,88 @@
+{
+  "$schema": "https://taggor.dev/schema/taggor-config/v1.json",
+  "group": "frosted ledger",
+  "components": [
+    {
+      "name": "fl-badge",
+      "path": "components/badge"
+    },
+    {
+      "name": "fl-button",
+      "path": "components/button"
+    },
+    {
+      "name": "fl-check-box",
+      "path": "components/check-box"
+    },
+    {
+      "name": "fl-chip",
+      "path": "components/chip"
+    },
+    {
+      "name": "fl-divider",
+      "path": "components/divider"
+    },
+    {
+      "name": "fl-hover-tip",
+      "path": "components/hover-tip"
+    },
+    {
+      "name": "fl-icon-button",
+      "path": "components/icon-button"
+    },
+    {
+      "name": "fl-number-stepper",
+      "path": "components/number-stepper"
+    },
+    {
+      "name": "fl-progress-bar",
+      "path": "components/progress-bar"
+    },
+    {
+      "name": "fl-radio-group",
+      "path": "components/radio-group"
+    },
+    {
+      "name": "fl-range-slider",
+      "path": "components/range-slider"
+    },
+    {
+      "name": "fl-segmented-control",
+      "path": "components/segmented-control"
+    },
+    {
+      "name": "fl-select-menu",
+      "path": "components/select-menu"
+    },
+    {
+      "name": "fl-skeleton",
+      "path": "components/skeleton"
+    },
+    {
+      "name": "fl-spinner",
+      "path": "components/spinner"
+    },
+    {
+      "name": "fl-text-field",
+      "path": "components/text-field"
+    },
+    {
+      "name": "fl-text-link",
+      "path": "components/text-link"
+    },
+    {
+      "name": "fl-toggle-switch",
+      "path": "components/toggle-switch"
+    },
+    {
+      "name": "fl-user-avatar",
+      "path": "components/user-avatar"
+    }
+  ],
+  "shared": [
+    {
+      "name": "frosted-ledger",
+      "path": "shared"
+    }
+  ]
+}

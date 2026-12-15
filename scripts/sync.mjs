@@ -5,12 +5,14 @@
  * - flat: each `<library>/components/<name>/src/index.tsx` is an entry of the root `taggor.json`,
  *   `{ name: "<prefix>-<name>", path: "libraries/<library>/components/<name>" }`, and its shared
  *   folder is listed there too;
- * - grouped: the library has a `taggor.json` of its own, which names its `group` and shared folder
- *   and lists folders under `include` (`pieces`, `blocks`). Each of those folders has a
- *   `taggor.json` with its `group`, and its components are its subfolders: `pieces/<name>` is
- *   listed there as `{ name: "<prefix>-<name>", path: "<name>" }`. The root `taggor.json` only
- *   includes the library. In a library with `pieces/` and `blocks/`, a piece is a component another
- *   one draws and a block is one that nothing draws; a component in the wrong one stops the sync.
+ * - grouped: the library has a `taggor.json` of its own, which names its `group` and shared folder,
+ *   and the root `taggor.json` only includes the library. Without `include`, that file lists the
+ *   library's components: `components/<name>` as `{ name: "<prefix>-<name>", path:
+ *   "components/<name>" }`. With `include` (`pieces`, `blocks`), each of those folders has a
+ *   `taggor.json` with its `group`, and its components are its subfolders: `pieces/<name>` is listed
+ *   there as `{ name: "<prefix>-<name>", path: "<name>" }`. In a library with `pieces/` and
+ *   `blocks/`, a piece is a component another one draws and a block is one that nothing draws; a
+ *   component in the wrong one stops the sync.
  *
  * Every component also becomes:
  *
@@ -29,7 +31,12 @@ import { join } from "node:path";
 import * as prettier from "prettier";
 
 /** Each library (its folder in `libraries/`) and the tag prefix of its components. */
-const LIBRARIES = { "night-drive": "nd" };
+const LIBRARIES = {
+  "night-drive": "nd",
+  "monospace-manifesto": "mm",
+  "combo-breaker-arcade": "cb",
+  "frosted-ledger": "fl",
+};
 
 const root = join(import.meta.dirname, "..");
 /** Where a library's files are, and how `taggor.json` names that place. */
@@ -50,7 +57,7 @@ const grouped = (library) => existsSync(at(library, "taggor.json"));
 
 /** The folders of a library that hold components: `components`, or what its `taggor.json` includes. */
 const groupFoldersOf = (library) =>
-  grouped(library) ? (readJson(at(library, "taggor.json")).include ?? []) : ["components"];
+  (grouped(library) ? readJson(at(library, "taggor.json")).include : undefined) ?? ["components"];
 
 /** The component folders found in one folder of a library, in order. */
 const namesIn = (library, folder) =>
@@ -95,10 +102,20 @@ writeJson(file, {
   shared: flat.map(([library]) => ({ name: library, path: pathOf(library, "shared") })),
 });
 
-// A grouped library: each included folder's `taggor.json` lists the components in it.
+// A grouped library: its own `taggor.json`, or that of each folder it includes, lists the components.
 for (const library of nested) {
   const prefix = LIBRARIES[library];
-  for (const folder of groupFoldersOf(library)) {
+  const libraryFile = at(library, "taggor.json");
+  const libraryConfig = readJson(libraryFile);
+  if (libraryConfig.include === undefined) {
+    libraryConfig.components = namesIn(library, "components").map((name) => ({
+      name: `${prefix}-${name}`,
+      path: `components/${name}`,
+    }));
+    writeJson(libraryFile, libraryConfig);
+    continue;
+  }
+  for (const folder of libraryConfig.include) {
     const target = at(library, folder, "taggor.json");
     const own = readJson(target);
     own.components = namesIn(library, folder).map((name) => ({
